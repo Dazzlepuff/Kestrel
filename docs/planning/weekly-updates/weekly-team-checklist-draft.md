@@ -1,10 +1,10 @@
-# Kestrel weekly team checklist - Week 4
+# Kestrel weekly team checklist - Week 3
 
 Text companion to the Word checklist. `[TO CONFIRM]` marks remaining unconfirmed details; unchecked items were not reported as completed.
 
 Cybersecurity Capstone Weekly Team Checklist
 
-Team: Good Friends | Project: Kestrel | Week 4 | Draft for team review; GitHub status remains to be confirmed.
+Team: Good Friends | Project: Kestrel | Week 3 | Draft for team review; GitHub status remains to be confirmed.
 
 1. This Week's Goal
 
@@ -44,7 +44,7 @@ Suzuko Theede
 
 Worked on prototyping the vision board and dashboard.
 
-Complete - planned vision board and dashboard prototype work for Week 4.
+Complete - planned vision board and dashboard prototype work for Week 3.
 
 Owen Chilson
 
@@ -136,9 +136,9 @@ The desktop pages rendered and JavaScript syntax checks passed. A workflow-colum
 
 6. Problems and Challenges
 
-[X] No outstanding technical problems reported for Week 4.
+[X] No outstanding technical problems reported for Week 3.
 
-[X] No scope or time-management problems reported for Week 4.
+[X] No scope or time-management problems reported for Week 3.
 
 [N/A] No current challenges require a team solution.
 
@@ -208,7 +208,7 @@ Lacen wrote the original vision board text. Suzuko worked on prototyping the vis
 
 What did not get completed?
 
-None. All planned tasks for Week 4 were completed.
+None. All planned tasks for Week 3 were completed.
 
 Why?
 
@@ -216,7 +216,7 @@ Not applicable; there were no unfinished planned tasks.
 
 What is the priority for next week?
 
-Week 5 priorities: First, work on obtaining data to train the domain classifier. Then design the complete flow from traffic collection through processing, domain classification, storage, and analytics to display on the dashboard.
+Week 4 priorities: First, work on obtaining data to train the domain classifier. Then design the complete flow from traffic collection through processing, domain classification, storage, and analytics to display on the dashboard.
 
 Before You Finish
 
@@ -228,7 +228,7 @@ Accomplished: Original vision board text, prototype work, repository structure, 
 
 Evidence: Vision board references, HTML previews, and repository workflow files.
 
-Current blocker: None reported for Week 4.
+Current blocker: None reported for Week 3.
 
 Next step: Obtain classifier training data and design the end-to-end flow from traffic collection to dashboard display.
 
