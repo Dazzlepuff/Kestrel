@@ -12,6 +12,13 @@ web dashboard.
 Planning and frontend prototypes. The vision board and standalone dashboard
 are available as HTML/CSS/JavaScript previews with illustrative data.
 
+## Minimal live pipeline
+
+Run **Zeek DNS JSON → Python sender → Flask → SQLite → dashboard** using the
+[setup and sample event walkthrough](docs/architecture/minimal-pipeline.md).
+This path displays received DNS records; guest login and live network capture
+still require a configured gateway and sensor.
+
 ## Frontend previews
 
 - [Full vision board](src/kestrel/web/templates/vision-board.html)
@@ -22,6 +29,16 @@ for local server instructions and implementation details.
 
 The planned stack is Python, Flask, SQLite, scikit-learn, and HTML/CSS/JavaScript.
 Packet capture and charting libraries are still to be selected.
+
+## Domain category data
+
+A [compiled source-based domain dataset](data/domains/README.md) and repeatable
+preparation scripts are available. The [build report](docs/research/domain-dataset-v1.md)
+documents the categories, measured coverage, and limitations. Unresolved domains
+are explicitly marked for the planned ML fallback.
+
+Run data regression checks with
+`python -m unittest discover -s tests/unit -p test_domain_dataset.py -v`.
 
 ## Repository layout
 

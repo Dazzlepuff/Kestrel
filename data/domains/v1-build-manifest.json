@@ -1,0 +1,156 @@
+{
+  "built_at_utc": "2026-09-21T01:04:46.919612+00:00",
+  "schema_version": "1.0.0",
+  "python": "3.11.5 (tags/v3.11.5:cce6ba9, Aug 24 2023, 14:38:34) [MSC v.1936 64 bit (AMD64)]",
+  "idna": "3.4",
+  "script_sha256": "08d734fb601cf8e3d045e312f2c521e7f1223066cc12fa42875894295837ff1c",
+  "taxonomy_sha256": "bd6082b2532f96db62e6905d11c0fb50f9171014dd643ace8831036b02de4f0d",
+  "inputs": {
+    "files": {
+      "tranco-id.txt": {
+        "url": "https://tranco-list.eu/top-1m-id",
+        "resolved_url": "https://tranco-list.eu/top-1m-id",
+        "retrieved_at_utc": "2026-09-21T00:45:10.756935+00:00",
+        "last_modified": null,
+        "etag": null,
+        "bytes": 5,
+        "sha256": "1d1b3b5a3cd7d92f09254e7189425900dbc54100b1403a8dffd0501bc4eed4cc",
+        "resolved_url_query_omitted": false
+      },
+      "tranco-list.html": {
+        "url": "https://tranco-list.eu/list/64X5X",
+        "resolved_url": "https://tranco-list.eu/list/64X5X/full",
+        "retrieved_at_utc": "2026-09-21T00:45:17.812862+00:00",
+        "last_modified": null,
+        "etag": null,
+        "bytes": 9507,
+        "sha256": "346303570a35faeaf47e1fdf7a8f8c81c297edc6cef6e0f8b41eed5e8c70ec10",
+        "resolved_url_query_omitted": false
+      },
+      "curlie.tar.gz": {
+        "url": "https://curlie.org/directory-dl",
+        "resolved_url": "https://share.innkube.fim.uni-passau.de/curlie-rdf/curlie-rdf-all.tar.gz",
+        "retrieved_at_utc": "2026-09-21T00:45:47.681559+00:00",
+        "last_modified": "Mon, 02 Feb 2026 21:58:48 GMT",
+        "etag": "\"12af142fa506bb4e8875f3af74144cf8-11\"",
+        "bytes": 177289960,
+        "sha256": "696098a50485445886e763c70f330a32e9214036316b0d66e67dbd54a71b0e04",
+        "resolved_url_query_omitted": false
+      },
+      "tranco.csv": {
+        "url": "https://tranco-list.eu/download/64X5X/1000000",
+        "resolved_url": "https://tranco-list.eu/download/64X5X/1000000",
+        "retrieved_at_utc": "2026-09-21T00:45:16.372978+00:00",
+        "last_modified": "Mon, 21 Sep 2026 00:37:53 GMT",
+        "etag": null,
+        "bytes": 22631190,
+        "sha256": "cfb68ab2b352533e95649348471da85cda1b750864a4fe9ed39c0a22daaa7ece",
+        "resolved_url_query_omitted": false
+      },
+      "ut1.tar.gz": {
+        "url": "https://dsi.ut-capitole.fr/blacklists/download/blacklists.tar.gz",
+        "resolved_url": "https://dsi.ut-capitole.fr/blacklists/download/blacklists.tar.gz",
+        "retrieved_at_utc": "2026-09-21T00:48:39.402216+00:00",
+        "last_modified": "Sun, 20 Sep 2026 20:50:16 GMT",
+        "etag": null,
+        "bytes": 25371176,
+        "sha256": "c9ddf7fdb5bf2080cdfe3a1a4529c1a4ce878a039402dea83d3d0f521976e61f",
+        "resolved_url_query_omitted": false
+      },
+      "public_suffix_list.dat": {
+        "url": "https://publicsuffix.org/list/public_suffix_list.dat",
+        "resolved_url": "https://publicsuffix.org/list/public_suffix_list.dat",
+        "retrieved_at_utc": "2026-09-21T00:48:39.970154+00:00",
+        "last_modified": "Sun, 20 Sep 2026 14:15:37 GMT",
+        "etag": "\"61555d614d163f730e327c3e5fa6c725\"",
+        "bytes": 334316,
+        "sha256": "aea6abb04edb8c7b4703aab645c28e1ade40a703f72d8608d7d6320b3413fc37",
+        "resolved_url_query_omitted": false
+      },
+      "curlie-license.html": {
+        "url": "https://curlie.org/docs/en/license.html",
+        "resolved_url": "https://curlie.org/docs/en/license.html",
+        "retrieved_at_utc": "2026-09-21T00:48:40.345845+00:00",
+        "last_modified": "Mon, 05 May 2025 20:41:29 GMT",
+        "etag": "\"1114-634698648c9ee\"",
+        "bytes": 4372,
+        "sha256": "9a377cab786f7d9a26141d39e11900e5cdce48fc781bd18b54fe2c58b9cded36",
+        "resolved_url_query_omitted": false
+      },
+      "curlie-download.html": {
+        "url": "https://curlie.org/docs/en/rdf.html",
+        "resolved_url": "https://curlie.org/docs/en/rdf.html",
+        "retrieved_at_utc": "2026-09-21T00:48:40.637246+00:00",
+        "last_modified": "Tue, 02 Dec 2025 17:10:03 GMT",
+        "etag": "\"214a-644fb2aa4498b\"",
+        "bytes": 8522,
+        "sha256": "fcd900ae111c062d334253a2986602e2081d8578662c2d74a6a1b1ca33f346d7",
+        "resolved_url_query_omitted": false
+      },
+      "ut1-categories.html": {
+        "url": "https://dsi.ut-capitole.fr/blacklists/index_en.php",
+        "resolved_url": "https://dsi.ut-capitole.fr/blacklists/index_en.php",
+        "retrieved_at_utc": "2026-09-21T00:48:41.494833+00:00",
+        "last_modified": null,
+        "etag": null,
+        "bytes": 23365,
+        "sha256": "16d63a2775530bb4831cbf0b850843a8f03d1b962365095eb6539bbe91b9c7cc",
+        "resolved_url_query_omitted": false
+      },
+      "ut1-license.pdf": {
+        "url": "https://dsi.ut-capitole.fr/blacklists/download/LICENSE.pdf",
+        "resolved_url": "https://dsi.ut-capitole.fr/blacklists/download/LICENSE.pdf",
+        "retrieved_at_utc": "2026-09-21T00:48:42.880319+00:00",
+        "last_modified": "Sun, 20 Sep 2026 20:50:17 GMT",
+        "etag": null,
+        "bytes": 78194,
+        "sha256": "c3764e595a6e5461503d6d9e7c34e0f06e364483968d9006cea1c3ab2c6d2d7c",
+        "resolved_url_query_omitted": false
+      },
+      "tranco-attribution.html": {
+        "url": "https://tranco-list.eu/",
+        "resolved_url": "https://tranco-list.eu/",
+        "retrieved_at_utc": "2026-09-21T00:48:43.800389+00:00",
+        "last_modified": null,
+        "etag": null,
+        "bytes": 25978,
+        "sha256": "770b00557a6f8fd9fd7fc69dbd35c70612609eba44803b7f1cd683982edc6fe1",
+        "resolved_url_query_omitted": false
+      },
+      "curlie-language-mapping.json.gz": {
+        "url": "https://ndownloader.figshare.com/files/34491215",
+        "resolved_url": "https://s3-eu-west-1.amazonaws.com/pfigshare-u-files/34491215/mapping.json.gz",
+        "retrieved_at_utc": "2026-09-21T00:50:03.666692+00:00",
+        "last_modified": "Wed, 23 Mar 2022 19:56:34 GMT",
+        "etag": "\"e6b1f3ca28725e3019ec57316cb2c98f\"",
+        "bytes": 1236632,
+        "sha256": "f0850f8da8c3cae1c7585e63c42fa4c0bf1d3c8383cd49097c70810b729d9c5f",
+        "resolved_url_query_omitted": true
+      },
+      "homepage2vec-metadata.json": {
+        "url": "https://api.figshare.com/v2/articles/19406693/versions/5",
+        "resolved_url": "https://api.figshare.com/v2/articles/19406693/versions/5",
+        "retrieved_at_utc": "2026-09-21T00:50:04.506417+00:00",
+        "last_modified": null,
+        "etag": null,
+        "bytes": 11033,
+        "sha256": "f42992b549d4e9462a3bda768da7b822620754de7842c7dbffefb90f5912ecc9",
+        "resolved_url_query_omitted": false
+      }
+    }
+  },
+  "outputs": {
+    "kestrel_domains.csv": {
+      "sha256": "b77a90c04dc468c6182f6d63794469680bf054b76c913ca5a722cb8c456d7a15",
+      "bytes": 218257864
+    },
+    "kestrel_domains.csv.gz": {
+      "sha256": "4b6e9706ab3a4575ff897162c9d5e84498f5e4bc8ef22e5bb85a2c8e9891a5eb",
+      "bytes": 34247693
+    },
+    "quality_report.json": {
+      "sha256": "fd969d9ad851a1a4ce19ec2f15e2304a202d78d710070f771fb620cf0132fa41",
+      "bytes": 5887
+    }
+  }
+}

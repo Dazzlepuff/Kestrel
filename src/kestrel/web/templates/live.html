@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kestrel — Live DNS activity</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/kestrel.css') }}">
+  <script src="{{ url_for('static', filename='js/live.js') }}" defer></script>
+</head>
+<body>
+  <main class="standalone">
+    <section class="dashboard-main">
+      <header class="dashboard-heading"><h1>Kestrel · DNS activity</h1></header>
+      <p id="status" role="status">Connecting…</p>
+      <article class="card">
+        <h2><span id="total">0</span> stored DNS records</h2>
+        <p>Latest 100 records · All time · Refreshes every 3 seconds</p>
+        <table>
+          <thead><tr><th>Time</th><th>Device IP</th><th>Domain</th></tr></thead>
+          <tbody id="events"></tbody>
+        </table>
+      </article>
+    </section>
+  </main>
+  <noscript>Enable JavaScript to see incoming DNS records.</noscript>
+</body>
+</html>

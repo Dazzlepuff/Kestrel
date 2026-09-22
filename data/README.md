@@ -6,3 +6,7 @@
 
 Document columns, category definitions, provenance, and preparation steps with
 each shared dataset. Do not commit real device identifiers or browsing history.
+
+The first [compiled domain-category dataset](domains/README.md) includes a
+versioned taxonomy, source provenance, measured coverage, and offline rebuild
+instructions. Generated CSV/gzip files live locally under `processed/`.

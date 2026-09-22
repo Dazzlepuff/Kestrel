@@ -1,0 +1,2 @@
+# The build records the exact installed version in its manifest.
+idna>=3.4,<4

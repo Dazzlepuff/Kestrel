@@ -1,0 +1,274 @@
+{
+  "schema_version": "1.0.0",
+  "taxonomy_version": "1.0.0",
+  "tranco_list_id": "64X5X",
+  "requested_rank_limit": 1000000,
+  "target_ranked_domains": 999989,
+  "excluded_ranked_domains": [
+    {
+      "rank": 1785,
+      "domain": "_wildcard_.ph",
+      "reason": "invalid_hostname"
+    },
+    {
+      "rank": 13495,
+      "domain": "_wildcard_.com.ph",
+      "reason": "invalid_hostname"
+    },
+    {
+      "rank": 101852,
+      "domain": "xn--iao3-lw4b.ws",
+      "reason": "invalid_hostname"
+    },
+    {
+      "rank": 108495,
+      "domain": "_wildcard_.org.ph",
+      "reason": "invalid_hostname"
+    },
+    {
+      "rank": 112988,
+      "domain": "_wildcard_.net.ph",
+      "reason": "invalid_hostname"
+    },
+    {
+      "rank": 271421,
+      "domain": "_wildcard_.xn--fiqs8s",
+      "reason": "invalid_hostname"
+    },
+    {
+      "rank": 326838,
+      "domain": "_wildcard_.ws",
+      "reason": "invalid_hostname"
+    },
+    {
+      "rank": 457367,
+      "domain": "_wildcard_.mil.ph",
+      "reason": "invalid_hostname"
+    },
+    {
+      "rank": 900209,
+      "domain": "xn--sr8hvo.ws",
+      "reason": "invalid_hostname"
+    },
+    {
+      "rank": 946039,
+      "domain": "_wildcard_.xn--node",
+      "reason": "invalid_hostname"
+    },
+    {
+      "rank": 961438,
+      "domain": "_wildcard_.ngo.ph",
+      "reason": "invalid_hostname"
+    }
+  ],
+  "source_processing": {
+    "curlie_non_homepage_or_invalid_url": 560336,
+    "curlie_outside_target_families": 1825577,
+    "curlie_rows_read": 2739037,
+    "curlie_target_rows": 353124,
+    "curlie_unmapped_target_rows": 63977,
+    "ut1_domain_lines_read": 4821750,
+    "ut1_invalid_domain_lines": 9475,
+    "ut1_outside_target_scope": 4779205,
+    "ut1_target_rows": 33070
+  },
+  "omitted_ut1_domain_lists": {
+    "agressif": {
+      "bytes": 5777
+    },
+    "blog": {
+      "bytes": 24386
+    },
+    "child": {
+      "bytes": 1490
+    },
+    "dangerous_material": {
+      "bytes": 566
+    },
+    "dialer": {
+      "bytes": 54
+    },
+    "drogue": {
+      "bytes": 9473
+    },
+    "hacking": {
+      "bytes": 4248
+    },
+    "liste_blanche": {
+      "bytes": 3543
+    },
+    "liste_bu": {
+      "bytes": 42124
+    },
+    "malware": {
+      "bytes": 4729935
+    },
+    "marketingware": {
+      "bytes": 1220
+    },
+    "mixed_adult": {
+      "bytes": 2272
+    },
+    "phishing": {
+      "bytes": 4747857
+    },
+    "reaffected": {
+      "bytes": 138
+    },
+    "redirector": {
+      "bytes": 2096760
+    },
+    "sect": {
+      "bytes": 2648
+    },
+    "strict_redirector": {
+      "bytes": 2096760
+    },
+    "strong_redirector": {
+      "bytes": 2096760
+    },
+    "tricheur": {
+      "bytes": 982
+    },
+    "warez": {
+      "bytes": 24528
+    },
+    "special": {
+      "bytes": 19
+    },
+    "ddos": {
+      "bytes": 7407
+    },
+    "shortener": {
+      "bytes": 53697
+    },
+    "cryptojacking": {
+      "bytes": 203666
+    },
+    "exceptions_liste_bu": {
+      "bytes": 16
+    },
+    "stalkerware": {
+      "bytes": 10453
+    },
+    "examen_pix": {
+      "bytes": 6016
+    },
+    "tricheur_pix": {
+      "bytes": 1015
+    },
+    "fakenews": {
+      "bytes": 23347
+    }
+  },
+  "ranked_category_counts": {
+    "technology": 8273,
+    "unknown": 869724,
+    "social_media": 936,
+    "streaming": 915,
+    "messaging_email": 305,
+    "productivity": 348,
+    "shopping": 8595,
+    "education_research": 13316,
+    "infrastructure": 1908,
+    "advertising": 626,
+    "gaming": 5941,
+    "adult": 12215,
+    "finance": 4516,
+    "file_storage": 227,
+    "government_law": 4748,
+    "news_media": 5666,
+    "business": 25812,
+    "society_culture": 7279,
+    "arts_entertainment": 6851,
+    "travel": 5824,
+    "sports": 3680,
+    "lifestyle": 5312,
+    "vpn_proxy": 199,
+    "health": 4889,
+    "gambling": 1884
+  },
+  "supplemental_category_counts": {
+    "shopping": 1358,
+    "society_culture": 17782,
+    "education_research": 27255,
+    "unknown": 41883,
+    "arts_entertainment": 19474,
+    "gaming": 3810,
+    "technology": 6026,
+    "government_law": 5508,
+    "business": 8647,
+    "health": 4361,
+    "news_media": 1267,
+    "lifestyle": 11272,
+    "streaming": 264,
+    "sports": 5850,
+    "travel": 3483,
+    "adult": 442,
+    "gambling": 90,
+    "messaging_email": 186,
+    "finance": 274,
+    "infrastructure": 58,
+    "productivity": 50,
+    "social_media": 42,
+    "file_storage": 2,
+    "vpn_proxy": 1
+  },
+  "ranked_status_counts": {
+    "source_refined": 4685,
+    "unlabeled": 848807,
+    "source_mapped": 125580,
+    "conflict": 9591,
+    "unmapped": 11326
+  },
+  "supplemental_status_counts": {
+    "source_mapped": 116803,
+    "unmapped": 38278,
+    "conflict": 3605,
+    "source_refined": 699
+  },
+  "coverage": {
+    "100": {
+      "domains": 100,
+      "resolved": 49,
+      "conflict": 4,
+      "unlabeled": 47,
+      "resolved_percent": 49.0
+    },
+    "1000": {
+      "domains": 1000,
+      "resolved": 430,
+      "conflict": 99,
+      "unlabeled": 471,
+      "resolved_percent": 43.0
+    },
+    "10000": {
+      "domains": 9999,
+      "resolved": 3621,
+      "conflict": 555,
+      "unlabeled": 5823,
+      "resolved_percent": 36.214
+    },
+    "100000": {
+      "domains": 99998,
+      "resolved": 24684,
+      "conflict": 2836,
+      "unlabeled": 72478,
+      "resolved_percent": 24.684
+    },
+    "1000000": {
+      "domains": 999989,
+      "resolved": 130265,
+      "conflict": 9591,
+      "unlabeled": 860133,
+      "resolved_percent": 13.027
+    }
+  },
+  "source_coverage": {
+    "curlie": 117397,
+    "any_mapped_source": 139856,
+    "ut1": 30828
+  },
+  "total_rows": 1159374,
+  "supplemental_hosts": 159385
+}
