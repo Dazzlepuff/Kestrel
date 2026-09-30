@@ -40,6 +40,16 @@ are explicitly marked for the planned ML fallback.
 Run data regression checks with
 `python -m unittest discover -s tests/unit -p test_domain_dataset.py -v`.
 
+## ML experiments
+
+The [PyTorch training notebook](notebooks/domain_classifier_experiments.ipynb)
+compares character-based domain classifiers, with grouped data splits,
+validation metrics, abstention analysis, and model export. See the
+[notebook setup guide](notebooks/README.md) for dependencies and dataset setup.
+Real training requires the generated domain CSV, which is not included in Git.
+The notebook trains the ML fallback; runtime DB-first classification is still
+pending.
+
 ## Repository layout
 
 ```text

@@ -8,8 +8,8 @@
 For lab results, record the scenario, expected behavior, observed behavior,
 environment, and relevant commit. Keep real captures outside version control.
 
-Application component tests are not configured yet. Data preparation checks use
-the runner documented below.
+The minimal live pipeline and data preparation have unittest checks. See
+`docs/architecture/minimal-pipeline.md` for the ingestion integration check.
 
 ## Domain data preparation checks
 
@@ -22,3 +22,16 @@ python scripts/validate_domain_dataset.py
 
 The second command requires the generated dataset. See the
 [dataset setup](../data/domains/README.md#rebuild-and-validate).
+
+## ML notebook checks
+
+Install `notebooks/requirements-ml.txt`, then run:
+
+```powershell
+python -m unittest discover -s tests/unit -p test_domain_ml.py -v
+python -m unittest discover -s tests/integration -p test_ml_notebook.py -v
+```
+
+These check label eligibility, grouped split isolation, normalization,
+abstention, serialization, and all notebook code cells using a temporary
+synthetic dataset. Synthetic smoke-test results are not model accuracy results.

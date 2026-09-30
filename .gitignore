@@ -39,3 +39,6 @@ instance/
 data/raw/
 data/processed/
 .ipynb_checkpoints/
+models/experiments/
+*.pt
+*.pth
