@@ -144,7 +144,7 @@ def create_app(database=None):
                 total_dns_requests=total,
                 active_clients=active_clients,
                 pending_classifications=pending,
-                category_counts=get_category_counts(start, end),
+                category_counts=get_category_counts(start, end, database=str(path)),
                 classification_counts={
                     row['method']: row['count']
                     for row in classification_counts
