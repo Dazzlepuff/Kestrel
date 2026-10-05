@@ -3,24 +3,29 @@
 from src.kestrel.storage.database import connect
 
 
-def get_category_counts(database="instance/kestrel.sqlite3"):
+def get_category_counts(start, end, database="instance/kestrel.sqlite3"):
     with connect(database) as db:
         rows = db.execute(
             """
             SELECT
                 c.category_id,
                 COUNT(*) AS dns_requests
-            FROM classification_results c
+            FROM dns_events e
+            JOIN classification_results c
+                ON e.event_id = c.event_id
             WHERE c.status = 'completed'
+              AND e.timestamp >= ?
+              AND e.timestamp < ?
             GROUP BY c.category_id
             ORDER BY dns_requests DESC
-            """
+            """,
+            (start, end),
         ).fetchall()
 
     return [dict(row) for row in rows]
 
 
-def get_top_domains(database="instance/kestrel.sqlite3", limit=10):
+def get_top_domains(start, end, limit=10, database="instance/kestrel.sqlite3"):
     with connect(database) as db:
         rows = db.execute(
             """
@@ -28,17 +33,19 @@ def get_top_domains(database="instance/kestrel.sqlite3", limit=10):
                 domain,
                 COUNT(*) AS dns_requests
             FROM dns_events
+            WHERE timestamp >= ?
+              AND timestamp < ?
             GROUP BY domain
             ORDER BY dns_requests DESC
             LIMIT ?
             """,
-            (limit,),
+            (start, end, limit),
         ).fetchall()
 
     return [dict(row) for row in rows]
 
 
-def get_client_activity(database="instance/kestrel.sqlite3"):
+def get_client_activity(start, end, database="instance/kestrel.sqlite3"):
     with connect(database) as db:
         rows = db.execute(
             """
@@ -46,15 +53,18 @@ def get_client_activity(database="instance/kestrel.sqlite3"):
                 client_ip,
                 COUNT(*) AS dns_requests
             FROM dns_events
+            WHERE timestamp >= ?
+              AND timestamp < ?
             GROUP BY client_ip
             ORDER BY dns_requests DESC
-            """
+            """,
+            (start, end),
         ).fetchall()
 
     return [dict(row) for row in rows]
 
 
-def get_traffic_over_time(database="instance/kestrel.sqlite3"):
+def get_traffic_over_time(start, end, database="instance/kestrel.sqlite3"):
     with connect(database) as db:
         rows = db.execute(
             """
@@ -62,9 +72,12 @@ def get_traffic_over_time(database="instance/kestrel.sqlite3"):
                 CAST(timestamp / 3600 AS INTEGER) * 3600 AS time_window,
                 COUNT(*) AS dns_requests
             FROM dns_events
+            WHERE timestamp >= ?
+              AND timestamp < ?
             GROUP BY time_window
             ORDER BY time_window
-            """
+            """,
+            (start, end),
         ).fetchall()
 
     return [dict(row) for row in rows]
