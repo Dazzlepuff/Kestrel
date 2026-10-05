@@ -10,6 +10,13 @@ from contextlib import contextmanager
 
 from flask import Flask, jsonify, render_template, request
 
+from src.kestrel.analytics.queries import (
+    get_category_counts,
+    get_top_domains,
+    get_client_activity,
+    get_traffic_over_time,
+)
+
 
 def create_app(database=None):
     app = Flask(__name__)
@@ -75,7 +82,77 @@ def create_app(database=None):
             rows = db.execute('''SELECT timestamp, client_ip, domain FROM dns_events
                                  ORDER BY timestamp DESC, event_id DESC LIMIT 100''').fetchall()
         return jsonify(total=total, events=[dict(row) for row in rows])
+        
+    @app.get('/api/summary')
+    def summary():
+        try:
+            start = float(request.args['start'])
+            end = float(request.args['end'])
 
+            if end <= start:
+                return jsonify(error='end must be greater than start'), 400
+
+            with connect() as db:
+                total = db.execute(
+                    """
+                    SELECT COUNT(*)
+                    FROM dns_events
+                    WHERE timestamp >= ? AND timestamp < ?
+                    """,
+                    (start, end),
+                ).fetchone()[0]
+
+                active_clients = db.execute(
+                    """
+                    SELECT COUNT(DISTINCT client_ip)
+                    FROM dns_events
+                    WHERE timestamp >= ? AND timestamp < ?
+                    """,
+                    (start, end),
+                ).fetchone()[0]
+
+                pending = db.execute(
+                    """
+                    SELECT COUNT(*)
+                    FROM classification_results c
+                    JOIN dns_events e
+                        ON e.event_id = c.event_id
+                    WHERE c.status = 'pending'
+                      AND e.timestamp >= ? AND e.timestamp < ?
+                    """,
+                    (start, end),
+                ).fetchone()[0]
+
+                classification_counts = db.execute(
+                    """
+                    SELECT method, COUNT(*) AS count
+                    FROM classification_results c
+                    JOIN dns_events e
+                        ON e.event_id = c.event_id
+                    WHERE c.status = 'completed'
+                      AND e.timestamp >= ? AND e.timestamp < ?
+                    GROUP BY method
+                    """,
+                    (start, end),
+                ).fetchall()
+
+            return jsonify(
+                window={'start': start, 'end': end},
+                total_dns_requests=total,
+                active_clients=active_clients,
+                pending_classifications=pending,
+                category_counts=get_category_counts(start, end),
+                classification_counts={
+                    row['method']: row['count']
+                    for row in classification_counts
+                },
+            )
+
+        except (KeyError, TypeError, ValueError):
+            return jsonify(
+                error='start and end must be Unix timestamps'
+            ), 400
+            
     return app
 
 
