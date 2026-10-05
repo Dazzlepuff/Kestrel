@@ -9,6 +9,7 @@ import sqlite3
 from contextlib import contextmanager
 
 from flask import Flask, jsonify, render_template, request
+from src.kestrel.storage.database import initialize_database
 
 from src.kestrel.analytics.queries import (
     get_category_counts,
@@ -23,6 +24,8 @@ def create_app(database=None):
     app.config['MAX_CONTENT_LENGTH'] = 64 * 1024
     path = Path(database or os.environ.get('KESTREL_DB', 'instance/kestrel.sqlite3'))
     path.parent.mkdir(parents=True, exist_ok=True)
+
+    initialize_database(str(path))
 
     @contextmanager
     def connect():
