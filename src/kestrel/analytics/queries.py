@@ -1,10 +1,12 @@
 """Analytics queries for Kestrel."""
 
+from contextlib import closing
+
 from src.kestrel.storage.database import connect
 
 
 def get_category_counts(start, end, database="instance/kestrel.sqlite3"):
-    with connect(database) as db:
+    with closing(connect(database)) as db:
         rows = db.execute(
             """
             SELECT
@@ -26,7 +28,7 @@ def get_category_counts(start, end, database="instance/kestrel.sqlite3"):
 
 
 def get_top_domains(start, end, limit=10, database="instance/kestrel.sqlite3"):
-    with connect(database) as db:
+    with closing(connect(database)) as db:
         rows = db.execute(
             """
             SELECT
@@ -46,7 +48,7 @@ def get_top_domains(start, end, limit=10, database="instance/kestrel.sqlite3"):
 
 
 def get_client_activity(start, end, database="instance/kestrel.sqlite3"):
-    with connect(database) as db:
+    with closing(connect(database)) as db:
         rows = db.execute(
             """
             SELECT
@@ -65,7 +67,7 @@ def get_client_activity(start, end, database="instance/kestrel.sqlite3"):
 
 
 def get_traffic_over_time(start, end, database="instance/kestrel.sqlite3"):
-    with connect(database) as db:
+    with closing(connect(database)) as db:
         rows = db.execute(
             """
             SELECT

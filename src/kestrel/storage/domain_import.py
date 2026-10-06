@@ -1,6 +1,7 @@
 """Import the Kestrel domain dataset into SQLite."""
 
 import csv
+from contextlib import closing
 import gzip
 from pathlib import Path
 
@@ -22,7 +23,7 @@ def import_domains(csv_path, database="instance/kestrel.sqlite3"):
     with source:
         reader = csv.DictReader(source)
 
-        with connect(database) as db:
+        with closing(connect(database)) as db, db:
             for row in reader:
                 db.execute(
                     """

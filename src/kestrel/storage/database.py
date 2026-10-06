@@ -1,6 +1,7 @@
 """SQLite storage for Kestrel DNS events, classifications, and domain data."""
 
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 
@@ -17,7 +18,7 @@ def connect(database="instance/kestrel.sqlite3"):
 def initialize_database(database="instance/kestrel.sqlite3"):
     """Create the Kestrel database tables if they do not already exist."""
 
-    with connect(database) as db:
+    with closing(connect(database)) as db, db:
 
         # DNS events collected from the network.
         # Kept compatible with the existing Flask ingestion code.

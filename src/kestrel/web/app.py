@@ -10,6 +10,7 @@ from contextlib import contextmanager
 
 from flask import Flask, jsonify, render_template, request
 from src.kestrel.storage.database import initialize_database
+from src.kestrel.classification.pipeline import DomainClassificationPipeline
 
 from src.kestrel.analytics.queries import (
     get_category_counts,
@@ -26,6 +27,7 @@ def create_app(database=None):
     path.parent.mkdir(parents=True, exist_ok=True)
 
     initialize_database(str(path))
+    classifier = DomainClassificationPipeline()
 
     @contextmanager
     def connect():
@@ -76,6 +78,7 @@ def create_app(database=None):
             result = db.execute('INSERT OR IGNORE INTO dns_events VALUES (?, ?, ?, ?)',
                                 (event_id, timestamp, client_ip, domain))
             inserted = result.rowcount == 1
+            classifier.classify_and_store(db, event_id, domain)
         return jsonify(stored=inserted, event_id=event_id), 201 if inserted else 200
 
     @app.get('/api/events')
@@ -156,7 +159,7 @@ def create_app(database=None):
                 error='start and end must be Unix timestamps'
             ), 400
 
-        @app.get('/api/top-domains')
+    @app.get('/api/top-domains')
     def top_domains():
         try:
             start = float(request.args['start'])
@@ -177,7 +180,7 @@ def create_app(database=None):
                 error='start and end must be Unix timestamps'
             ), 400
 
-        @app.get('/api/client-activity')
+    @app.get('/api/client-activity')
     def client_activity():
         try:
             start = float(request.args['start'])
