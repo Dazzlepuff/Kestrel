@@ -1,9 +1,10 @@
 """Analytics queries for Kestrel."""
 
 from contextlib import closing
+import json
+from pathlib import Path
 
 from src.kestrel.storage.database import connect
-
 
 def get_category_counts(start, end, database="instance/kestrel.sqlite3"):
     with closing(connect(database)) as db:
@@ -24,7 +25,22 @@ def get_category_counts(start, end, database="instance/kestrel.sqlite3"):
             (start, end),
         ).fetchall()
 
-    return [dict(row) for row in rows]
+    taxonomy_path = Path("data/domains/taxonomy.json")
+    with taxonomy_path.open("r", encoding="utf-8") as source:
+        taxonomy = json.load(source)
+
+    categories = taxonomy["categories"]
+
+    return [
+        {
+            "category_id": row["category_id"],
+            "label": categories.get(
+                row["category_id"], {"label": row["category_id"]}
+            )["label"],
+            "dns_requests": row["dns_requests"],
+        }
+        for row in rows
+    ]
 
 
 def get_top_domains(start, end, limit=10, database="instance/kestrel.sqlite3"):
