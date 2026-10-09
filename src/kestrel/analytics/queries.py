@@ -83,3 +83,34 @@ def get_traffic_over_time(start, end, database="instance/kestrel.sqlite3"):
         ).fetchall()
 
     return [dict(row) for row in rows]
+
+def get_unusual_activity(start, end, threshold=100,
+                         database="instance/kestrel.sqlite3"):
+    """Find clients with unusually high DNS request counts."""
+
+    with closing(connect(database)) as db:
+        rows = db.execute(
+            """
+            SELECT
+                client_ip,
+                COUNT(*) AS observed_requests
+            FROM dns_events
+            WHERE timestamp >= ?
+              AND timestamp < ?
+            GROUP BY client_ip
+            HAVING COUNT(*) >= ?
+            ORDER BY observed_requests DESC
+            """,
+            (start, end, threshold),
+        ).fetchall()
+
+    return [
+        {
+            "client_ip": row["client_ip"],
+            "observed_requests": row["observed_requests"],
+            "threshold": threshold,
+            "window": {"start": start, "end": end},
+            "rule": "high_dns_request_count",
+        }
+        for row in rows
+    ]
