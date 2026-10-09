@@ -200,9 +200,33 @@ def create_app(database=None):
             return jsonify(
                 error='start and end must be Unix timestamps'
             ), 400
+
+        @app.get('/api/traffic-over-time')
+    def traffic_over_time():
+        try:
+            start = float(request.args['start'])
+            end = float(request.args['end'])
+
+            if end <= start:
+                return jsonify(error='end must be greater than start'), 400
+
+            return jsonify(
+                window={'start': start, 'end': end},
+                traffic=get_traffic_over_time(
+                    start, end, database=str(path)
+                ),
+            )
+
+        except (KeyError, TypeError, ValueError):
+            return jsonify(
+                error='start and end must be Unix timestamps'
+            ), 400
+
             
     return app
 
 
 if __name__ == '__main__':
     create_app().run(host='127.0.0.1', port=5000, debug=False)
+
+
