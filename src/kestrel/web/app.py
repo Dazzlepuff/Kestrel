@@ -17,6 +17,7 @@ from src.kestrel.analytics.queries import (
     get_top_domains,
     get_client_activity,
     get_traffic_over_time,
+    get_unusual_activity,
 )
 
 
@@ -213,6 +214,27 @@ def create_app(database=None):
             return jsonify(
                 window={'start': start, 'end': end},
                 traffic=get_traffic_over_time(
+                    start, end, database=str(path)
+                ),
+            )
+
+        except (KeyError, TypeError, ValueError):
+            return jsonify(
+                error='start and end must be Unix timestamps'
+            ), 400
+
+        @app.get('/api/alerts')
+    def alerts():
+        try:
+            start = float(request.args['start'])
+            end = float(request.args['end'])
+
+            if end <= start:
+                return jsonify(error='end must be greater than start'), 400
+
+            return jsonify(
+                window={'start': start, 'end': end},
+                alerts=get_unusual_activity(
                     start, end, database=str(path)
                 ),
             )
