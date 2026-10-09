@@ -25,7 +25,7 @@ def get_category_counts(start, end, database="instance/kestrel.sqlite3"):
             (start, end),
         ).fetchall()
 
-    taxonomy_path = Path("data/domains/taxonomy.json")
+    taxonomy_path = Path(__file__).resolve().parents[3] / "data" / "domains" / "taxonomy.json"
     with taxonomy_path.open("r", encoding="utf-8") as source:
         taxonomy = json.load(source)
 
