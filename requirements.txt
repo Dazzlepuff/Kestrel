@@ -3,3 +3,4 @@ numpy
 pandas
 idna>=3.4,<4
 torch
+scikit-learn
