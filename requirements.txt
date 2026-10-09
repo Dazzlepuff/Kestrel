@@ -1,2 +1,3 @@
 Flask>=3.0,<4
+numpy
 idna>=3.4,<4
