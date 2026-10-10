@@ -59,6 +59,40 @@ class LivePipelineTest(unittest.TestCase):
                 self.assertEqual(client.post('/api/events', json=bad).status_code, 400)
             self.assertEqual(client.get('/api/events').json['total'], 1)
 
+        def test_analytics_api_endpoints(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'analytics.sqlite3'
+            client = create_app(path).test_client()
+
+            event = {
+                'ts': 1790010000.0,
+                'uid': 'analytics-demo',
+                'id.orig_h': '192.0.2.10',
+                'query': 'example.com'
+            }
+
+            response = client.post('/api/events', json=event)
+            self.assertEqual(response.status_code, 201)
+
+            start = 1790000000
+            end = 1790020000
+            params = f'?start={start}&end={end}'
+
+            for route in [
+                '/api/summary',
+                '/api/top-domains',
+                '/api/client-activity',
+                '/api/traffic-over-time',
+                '/api/alerts'
+            ]:
+                response = client.get(route + params)
+                self.assertEqual(
+                    response.status_code,
+                    200,
+                    f'{route} returned {response.status_code}: '
+                    f'{response.get_data(as_text=True)}'
+                )
+
 
 if __name__ == '__main__':
     unittest.main()
