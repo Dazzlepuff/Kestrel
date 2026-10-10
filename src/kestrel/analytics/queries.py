@@ -100,9 +100,18 @@ def get_traffic_over_time(start, end, database="instance/kestrel.sqlite3"):
 
     return [dict(row) for row in rows]
 
-def get_unusual_activity(start, end, threshold=100,
-                         database="instance/kestrel.sqlite3"):
-    """Find clients with unusually high DNS request counts."""
+
+def get_unusual_activity(
+    start, end, threshold=100, database="instance/kestrel.sqlite3"
+):
+    """Find clients meeting the high DNS request-count threshold."""
+
+    if (
+        not isinstance(threshold, int)
+        or isinstance(threshold, bool)
+        or threshold < 1
+    ):
+        raise ValueError("threshold must be a positive integer")
 
     with closing(connect(database)) as db:
         rows = db.execute(
