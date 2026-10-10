@@ -63,7 +63,14 @@ class ClassificationPipelineTest(unittest.TestCase):
         self.assertIsNone(before['model_version'])
         summary = self.client.get('/api/summary?start=1790000000&end=1790020000').json
         self.assertEqual(summary['classification_counts'], {'lookup': 1})
-        self.assertEqual(summary['category_counts'], [{'category_id': 'gaming', 'dns_requests': 1}])
+                self.assertEqual(
+            summary['category_counts'],
+            [{
+                'category_id': 'gaming',
+                'label': 'Gaming',
+                'dns_requests': 1
+            }]
+        )
         self.assertEqual(self.client.get('/api/events').json['total'], 1)
         for route in ('top-domains', 'client-activity'):
             self.assertEqual(self.client.get(f'/api/{route}?start=1790000000&end=1790020000').status_code, 200)
