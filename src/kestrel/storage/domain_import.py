@@ -9,7 +9,7 @@ from .database import connect, initialize_database
 
 
 def import_domains(csv_path, database="instance/kestrel.sqlite3"):
-    """Import eligible Kestrel domain records into SQLite."""
+    """Import Kestrel domain records into SQLite."""
 
     initialize_database(database)
 
