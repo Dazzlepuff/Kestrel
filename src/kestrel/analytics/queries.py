@@ -35,8 +35,8 @@ def get_category_counts(start, end, database="instance/kestrel.sqlite3"):
         {
             "category_id": row["category_id"],
             "label": categories.get(
-                row["category_id"], {"label": row["category_id"]}
-            )["label"],
+                row["category_id"], {}
+            ).get("label", row["category_id"]),
             "dns_requests": row["dns_requests"],
         }
         for row in rows
