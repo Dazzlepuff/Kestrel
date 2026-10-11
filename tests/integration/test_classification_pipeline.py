@@ -96,7 +96,7 @@ class ClassificationPipelineTest(unittest.TestCase):
         self.assertEqual(result['status'], 'completed')
         self.assertIsNone(result['confidence'])
 
-        def test_invalid_model_category_is_failed(self):
+    def test_invalid_model_category_is_failed(self):
         self.predict()
         self.pipeline._predict.return_value['category_id'] = 'not-a-real-category'
 
