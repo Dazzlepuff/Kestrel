@@ -74,6 +74,14 @@ class TestAnalytics(unittest.TestCase):
         self.assertEqual(len(results), 1)
         self.assertEqual(results[0]["client_ip"], "192.0.2.10")
 
+    def test_unusual_activity_rejects_invalid_thresholds(self):
+        for threshold in (0, -1, 1.5, True, "10"):
+            with self.subTest(threshold=threshold):
+                with self.assertRaises(ValueError):
+                    get_unusual_activity(
+                        0, 7200, threshold=threshold, database=self.database
+                    )
+
 
 if __name__ == "__main__":
     unittest.main()
