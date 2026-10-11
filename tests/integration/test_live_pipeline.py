@@ -60,9 +60,9 @@ class LivePipelineTest(unittest.TestCase):
             self.assertEqual(client.get('/api/events').json['total'], 1)
 
         def test_analytics_api_endpoints(self):
-        with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / 'analytics.sqlite3'
-            client = create_app(path).test_client()
+            with tempfile.TemporaryDirectory() as folder:
+                path = Path(folder) / 'analytics.sqlite3'
+                client = create_app(path).test_client()
 
             event = {
                 'ts': 1790010000.0,
