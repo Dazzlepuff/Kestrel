@@ -67,6 +67,29 @@ class TestAnalytics(unittest.TestCase):
         self.assertEqual(counts["technology"], 2)
         self.assertEqual(counts["gaming"], 1)
 
+    def test_category_counts_excludes_uncompleted_classifications(self):
+        with sqlite3.connect(self.database) as db:
+            db.execute(
+                """
+                INSERT INTO dns_events
+                (event_id, timestamp, client_ip, domain)
+                VALUES ('event4', 3900, '192.0.2.30', 'pending.example')
+                """
+            )
+            db.execute(
+                """
+                INSERT INTO classification_results
+                (event_id, category_id, method, reason, status)
+                VALUES ('event4', 'gaming', 'ml', 'pending', 'pending')
+                """
+            )
+
+        results = get_category_counts(0, 7200, database=self.database)
+        counts = {row["category_id"]: row["dns_requests"] for row in results}
+
+        self.assertEqual(counts["gaming"], 1)
+        self.assertEqual(counts["technology"], 2)
+
     def test_unusual_activity_threshold(self):
         results = get_unusual_activity(
             0, 7200, threshold=2, database=self.database
