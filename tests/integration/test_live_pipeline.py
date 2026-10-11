@@ -93,6 +93,30 @@ class LivePipelineTest(unittest.TestCase):
                     f'{response.get_data(as_text=True)}'
                 )
 
+                data = response.get_json()
+                self.assertIsInstance(data, dict)
+                self.assertIn('window', data)
+                self.assertEqual(data['window'], {'start': start, 'end': end})
+
+                if route == '/api/summary':
+                    self.assertEqual(data['total_dns_requests'], 1)
+                    self.assertEqual(data['active_clients'], 1)
+                    self.assertEqual(len(data['category_counts']), 1)
+
+                elif route == '/api/top-domains':
+                    self.assertEqual(data['domains'][0]['domain'], 'example.com')
+                    self.assertEqual(data['domains'][0]['dns_requests'], 1)
+
+                elif route == '/api/client-activity':
+                    self.assertEqual(data['clients'][0]['client_ip'], '192.0.2.10')
+                    self.assertEqual(data['clients'][0]['dns_requests'], 1)
+
+                elif route == '/api/traffic-over-time':
+                    self.assertEqual(data['traffic'][0]['dns_requests'], 1)
+
+                elif route == '/api/alerts':
+                    self.assertEqual(data['alerts'], [])
+
 
 if __name__ == '__main__':
     unittest.main()
