@@ -81,10 +81,19 @@ class DomainClassificationPipeline:
         if self._model is None:
             return result
         result['model_version'] = self._metadata['model_version']
+       
         try:
             prediction = self._predict(self._model, self._metadata, host)
+
+            if prediction['category_id'] not in self.categories | {'unknown'}:
+                raise ValueError('Model returned an invalid category')
+
+            if prediction['method'] not in {'ml', 'unknown'}:
+                raise ValueError('Model returned an invalid method')
+
             result.update({key: prediction[key] for key in
                            ('category_id', 'method', 'confidence', 'reason', 'model_version')})
+
         except Exception:
             LOGGER.exception('Classification failed for %s', host)
             result.update(reason='classification_failed', status='failed')
