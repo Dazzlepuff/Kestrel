@@ -141,7 +141,7 @@ def create_app(database=None):
             if not math.isfinite(start) or not math.isfinite(end):
                 raise ValueError("Timestamps must be finite")
 
-            if end <= start:
+            if start < 0 or end < 0 or end <= start:
                 return jsonify(error="end must be greater than start"), 400
 
             with connect() as db:
@@ -214,7 +214,7 @@ def create_app(database=None):
             if not math.isfinite(start) or not math.isfinite(end):
                 raise ValueError("Timestamps must be finite")
 
-            if end <= start:
+            if start < 0 or end < 0 or end <= start:
                 return jsonify(error="end must be greater than start"), 400
 
             return jsonify(
@@ -238,7 +238,7 @@ def create_app(database=None):
             if not math.isfinite(start) or not math.isfinite(end):
                 raise ValueError("Timestamps must be finite")
 
-            if end <= start:
+            if start < 0 or end < 0 or end <= start:
                 return jsonify(error="end must be greater than start"), 400
 
             return jsonify(
@@ -262,7 +262,7 @@ def create_app(database=None):
             if not math.isfinite(start) or not math.isfinite(end):
                 raise ValueError("Timestamps must be finite")
 
-            if end <= start:
+            if start < 0 or end < 0 or end <= start:
                 return jsonify(error="end must be greater than start"), 400
 
             return jsonify(
@@ -286,7 +286,7 @@ def create_app(database=None):
             if not math.isfinite(start) or not math.isfinite(end):
                 raise ValueError("Timestamps must be finite")
 
-            if end <= start:
+            if start < 0 or end < 0 or end <= start:
                 return jsonify(error="end must be greater than start"), 400
 
             return jsonify(
