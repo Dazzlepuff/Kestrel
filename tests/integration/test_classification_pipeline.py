@@ -103,6 +103,23 @@ class ClassificationPipelineTest(unittest.TestCase):
         self.assertEqual(self.stored()['reason'], 'model_unavailable')
         self.assertEqual(self.stored()['status'], 'completed')
 
+    
+    def test_ineligible_lookup_with_missing_model_stays_unknown(self):
+        self.known_domain(eligible='false', status='conflict')
+
+        with self.assertLogs(
+            'src.kestrel.classification.pipeline', level='ERROR'
+        ):
+            response = self.client.post('/api/events', json=self.event)
+
+        result = self.stored()
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(result['category_id'], 'unknown')
+        self.assertEqual(result['method'], 'unknown')
+        self.assertEqual(result['reason'], 'model_unavailable')
+        self.assertEqual(result['status'], 'completed')
+
+
     def test_failed_prediction_retries_on_replay(self):
         self.predict()
         self.pipeline._predict.side_effect = RuntimeError('Fixture failure')
