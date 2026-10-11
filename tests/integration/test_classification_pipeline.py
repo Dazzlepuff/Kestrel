@@ -96,6 +96,20 @@ class ClassificationPipelineTest(unittest.TestCase):
         self.assertEqual(result['status'], 'completed')
         self.assertIsNone(result['confidence'])
 
+        def test_invalid_model_category_is_failed(self):
+        self.predict()
+        self.pipeline._predict.return_value['category_id'] = 'not-a-real-category'
+
+        with self.assertLogs(
+            'src.kestrel.classification.pipeline', level='ERROR'
+        ):
+            response = self.client.post('/api/events', json=self.event)
+
+        result = self.stored()
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(result['status'], 'failed')
+        self.assertEqual(result['reason'], 'classification_failed')
+
     def test_missing_model_preserves_dns_event(self):
         with self.assertLogs('src.kestrel.classification.pipeline', level='ERROR'):
             response = self.client.post('/api/events', json=self.event)
