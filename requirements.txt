@@ -1,1 +1,9 @@
 Flask>=3.0,<4
+numpy
+pandas
+idna>=3.4,<4
+torch
+scikit-learn
+matplotlib
+nbformat
+ipython
