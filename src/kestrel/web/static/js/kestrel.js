@@ -302,10 +302,10 @@ function dashboardMarkup() {
 
       <div class="dashboard-shell">
         <aside class="sidebar">
-          <a class="brand" href="/dashboard">
-            <span class="brand-mark">K</span>
-            <span>KESTREL</span>
-          </a>
+            <a class="brand" href="/dashboard">
+              <span class="bird-mark" aria-hidden="true"></span>
+              <span>KESTREL</span>
+            </a>
           <nav class="sidebar-nav" aria-label="Main navigation">
             <button class="nav-item active" data-view="Dashboard">
               ${icon("dashboard")}<span>Dashboard</span>
