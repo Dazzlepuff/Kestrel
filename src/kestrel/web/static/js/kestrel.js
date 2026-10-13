@@ -324,14 +324,22 @@ function renderTrafficChart(rows) {
       </text>`;
   }).join("");
 
-  const labelCount = Math.min(5, points.length);
 
-  const labelIndexes = Array.from(
-    { length: labelCount },
-    (_, i) => labelCount === 1
-      ? 0
-      : Math.round(i * (points.length - 1) / (labelCount - 1))
-  );
+const labelStep = state.range === "7d" ? 12 : 3;
+
+const labelIndexes = [];
+
+for (let i = 0; i < points.length; i += labelStep) {
+  labelIndexes.push(i);
+}
+
+// Always show the final time label.
+if (
+  labelIndexes[labelIndexes.length - 1] !== points.length - 1
+) {
+  labelIndexes.push(points.length - 1);
+}
+
 
   const labels = labelIndexes.map(index => {
     const point = points[index];
