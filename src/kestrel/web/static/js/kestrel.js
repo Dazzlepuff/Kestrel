@@ -1,94 +1,652 @@
-/* Shared presentation components. All traffic values are illustrative demo data. */
-const paths = {
-  monitor: '<rect x="3" y="4" width="26" height="18" rx="1"/><path d="M12 23v5m8-5v5M8 28h16"/>',
-  database: '<ellipse cx="16" cy="6" rx="11" ry="4"/><path d="M5 6v20c0 5 22 5 22 0V6M5 13c0 5 22 5 22 0M5 20c0 5 22 5 22 0"/>',
-  users: '<circle cx="12" cy="8" r="5"/><path d="M2 28v-6c0-9 20-9 20 0v6Zm21-15c9-1 9 8 9 15M23 3c7-1 8 9 2 10"/>',
-  globe: '<circle cx="16" cy="16" r="13"/><ellipse cx="16" cy="16" rx="6" ry="13"/><path d="M3 16h26M6 8h20M6 24h20"/>',
-  file: '<path d="M7 2h12l7 7v21H7ZM19 2v8h7M11 15h11M11 20h11M11 25h8"/>',
-  chart: '<path d="M6 27V19M15 27V12M24 27V5" stroke-width="5"/>',
-  alert: '<path d="M16 3 30 28H2Z"/><path d="M16 11v8m0 4v1"/>',
-  search: '<circle cx="13" cy="13" r="9"/><path d="m20 20 10 10M9 13a4 4 0 0 1 7-3"/>',
-  shield: '<path d="m16 2 12 5v9c0 7-8 12-12 14C12 28 4 23 4 16V7ZM16 5v21"/>',
-  bulb: '<path d="M10 23c0-5-6-7-6-13a12 12 0 0 1 24 0c0 6-6 8-6 13ZM11 27h10m-8 4h6"/>',
-  cloud: '<path d="M8 26a8 8 0 0 1-1-16 10 10 0 0 1 19 2 7 7 0 0 1-1 14Z"/>',
-  server: '<rect x="5" y="3" width="22" height="7" rx="1"/><rect x="5" y="13" width="22" height="7" rx="1"/><rect x="5" y="23" width="22" height="7" rx="1"/><path d="M9 6h2m-2 10h2m-2 10h2"/>',
-  brain: '<path d="M15 5c-6-7-12 1-9 6-7 3-5 12 0 13-1 7 7 9 9 3Zm3 0c6-7 12 1 9 6 7 3 5 12 0 13 1 7-7 9-9 3ZM10 9l-2 6 4 4-3 6m13-16 2 6-4 4 3 6"/>',
-  gear: '<path d="m13 2 6 0 1 5 4 2 5-1 3 5-4 4v4l2 4-5 4-4-3-4 1-3 4-5-3 1-5-2-4-5-1V12l5-2 2-4Z"/><circle cx="16" cy="16" r="5"/>',
-  play: '<rect x="2" y="6" width="28" height="21" rx="5"/><path d="m13 11 9 6-9 6Z"/>',
-  check: '<circle cx="16" cy="16" r="14"/><path d="m8 16 6 6L25 10"/>'
+
+"use strict";
+
+const API = {
+  summary: "/api/summary",
+  domains: "/api/top-domains",
+  traffic: "/api/traffic-over-time",
+  alerts: "/api/alerts"
 };
-function icon(name, cls = '') {
-  return `<svg class="icon ${cls}" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.monitor}</svg>`;
+
+const state = {
+  range: "24h",
+  summary: null,
+  domains: [],
+  traffic: [],
+  alerts: [],
+  loading: true,
+  error: ""
+};
+
+const categoryColors = [
+  "#0876ff",
+  "#49a5ff",
+  "#72c8d8",
+  "#8b91ed",
+  "#a9c9f2",
+  "#f0b66d",
+  "#e98ca7",
+  "#9aabc0"
+];
+
+const paths = {
+  dashboard: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  devices: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  domains: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>',
+  alerts: '<path d="m12 3 10 18H2L12 3Z"/><path d="M12 9v5m0 3h.01"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.6-1.4-2.4L7 15a8 8 0 0 1 0-2l-1.4-1.1L7 9.5l1.7.6a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.6 1.4 2.4-1.4 1.1a8 8 0 0 1 .2 2Z"/>'
+};
+
+function icon(name, className = "") {
+  const svg = paths[name] || paths.dashboard;
+  return `<svg class="${className}" viewBox="0 0 24 24"
+    width="20" height="20" fill="none" stroke="currentColor"
+    stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"
+    aria-hidden="true">${svg}</svg>`;
 }
-const categories = [['Streaming',45,'streaming'],['Work/Productivity',25,'work'],['Social Media',15,'social'],['Gaming',10,'gaming'],['Other',5,'other']];
-function donut() { return '<div class="donut" role="img" aria-label="Streaming 45%, Work/Productivity 25%, Social Media 15%, Gaming 10%, Other 5%"><strong>45%</strong></div>'; }
-function legend() { return `<ul class="legend">${categories.map(([name,value,color]) => `<li><i class="dot ${color}"></i><span>${name}</span><span>${value}%</span></li>`).join('')}</ul>`; }
-function trafficChart() {
-  return `<svg class="traffic-chart" viewBox="0 0 440 164" role="img" aria-label="Illustrative traffic over 24 hours, trending upward with a late afternoon peak">
-    <defs><linearGradient id="chart-fill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#9bcbff" stop-opacity=".5"/><stop offset="1" stop-color="#d8edff" stop-opacity=".12"/></linearGradient></defs>
-    <g stroke="#e1edfa" stroke-width="1">${[18,48,78,108,138].map(y=>`<path d="M40 ${y}H425"/>`).join('')}${[40,136,232,328,425].map(x=>`<path d="M${x} 18V138"/>`).join('')}</g>
-    <g fill="#12487e" font-size="11">${[400,300,200,100,0].map((v,i)=>`<text x="23" y="${22+i*30}" text-anchor="end">${v}</text>`).join('')}<text x="28" y="158">12 AM</text><text x="125" y="158">6 AM</text><text x="220" y="158">12 PM</text><text x="318" y="158">6 PM</text><text x="405" y="158">12 AM</text></g>
-    <path d="M40 90 56 109 72 111 88 104 104 110 120 97 136 105 151 95 166 101 183 97 198 77 214 100 229 92 244 87 260 90 275 76 291 81 307 66 322 72 338 63 353 56 367 59 381 45 397 65 412 64 425 75V138H40Z" fill="url(#chart-fill)"/>
-    <path d="M40 90 56 109 72 111 88 104 104 110 120 97 136 105 151 95 166 101 183 97 198 77 214 100 229 92 244 87 260 90 275 76 291 81 307 66 322 72 338 63 353 56 367 59 381 45 397 65 412 64 425 75" fill="none" stroke="#2476ff" stroke-width="2.3"/>
-  </svg>`;
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[character]);
 }
-function domainTable() {
-  const rows = [['youtube.com','Streaming','streaming',324],['google.com','Work/Productivity','work',198],['reddit.com','Social Media','social',142],['github.com','Work/Productivity','work',97],['steam.com','Gaming','gaming',76]];
-  return `<table><thead><tr><th>#</th><th>Domain</th><th>Category</th><th>Visits</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r[0]}</td><td><i class="dot ${r[2]}"></i>${r[1]}</td><td>${r[3]}</td></tr>`).join('')}</tbody></table>`;
+
+function number(value) {
+  const parsed = Number(value);
+  return Number.isFinite(parsed)
+    ? new Intl.NumberFormat().format(parsed)
+    : "0";
 }
-function dashboard() {
-  return `<div class="dashboard-shell">
-    <aside class="sidebar"><a class="brand" href="dashboard.html" aria-label="Kestrel dashboard"><span class="bird-mark"></span><strong>KESTREL</strong></a>
-      <nav aria-label="Dashboard navigation">${[['monitor','Dashboard'],['server','Devices'],['globe','Domains'],['alert','Alerts'],['gear','Settings']].map(([i,n],index)=>`<button class="nav-item ${index===0?'active':''}" data-view="${n}" ${index===0?'aria-current="page"':''}>${icon(i)}<span>${n}</span></button>`).join('')}</nav>
-    </aside>
-    <section class="dashboard-main" aria-label="Network traffic overview"><header class="dashboard-heading"><h2>Network Traffic Dashboard</h2><span>▦ Last 24 hours</span></header>
-      <div class="metrics">${[['users','Active Devices','5','↑ 1 since last hour','cyan'],['file','DNS Requests','1,245','↑ 12% vs. previous day','blue'],['play','Top Category','Streaming','45% of traffic','purple'],['alert','Unusual Activity','2','requires attention','orange']].map(([i,n,v,s,c])=>`<article class="metric"><span class="metric-icon ${c}">${icon(i)}</span><div><h3>${n}</h3><strong>${v}</strong><small>${s}</small></div></article>`).join('')}</div>
-      <div class="chart-grid"><article class="card"><h3>Traffic by Category</h3><div class="category-chart">${donut()}${legend()}</div></article><article class="card"><h3>Traffic Over Time</h3>${trafficChart()}</article></div>
-      <div class="detail-grid"><article class="card"><h3>Most Visited Domains</h3>${domainTable()}</article><article class="activity-card">${icon('alert')}<div><h3>Potentially Unusual Activity</h3><p>Device 192.168.1.10 has generated<br> significantly more DNS requests than normal.</p><div class="activity-stats"><span>Current: 850 requests<br>Normal: 250 requests</span><strong>↑ 240%</strong></div><button class="primary" data-details>View Details</button></div></article></div>
-    </section>
-  </div>`;
+
+function percentage(value, total) {
+  if (!Number(total) || !Number.isFinite(Number(value))) return 0;
+  return Math.round((Number(value) / Number(total)) * 100);
 }
-function sectionHeading(n,title,subtitle='') { return `<header class="section-heading"><span>${n}</span><div><h2>${title}</h2>${subtitle?`<p>${subtitle}</p>`:''}</div></header>`; }
-function workflow() {
-  return [['monitor','Network Activity','Devices on your network<br>make DNS requests.','navy'],['database','Collect','DNS requests + network metadata','blue'],['gear','Classify','Known domain → Database<br>Unknown domain → ML Model','purple'],['database','Store','SQLite Database','green'],['chart','Analyze','Usage + trends + unusual activity','cyan'],['monitor','Display','Kestrel Dashboard','navy']].map(([i,t,d,c])=>`<div class="workflow-step ${c}"><span class="round-icon">${icon(i)}</span><div><h3>${t}</h3><p>${d}</p></div></div>`).join('');
+
+function getWindow() {
+  const end = Math.floor(Date.now() / 1000);
+  const duration = state.range === "7d"
+    ? 7 * 24 * 60 * 60
+    : 24 * 60 * 60;
+
+  return { start: end - duration, end };
 }
-function systemDiagram() {
-  return `<div class="system-diagram" aria-label="System architecture: test network to collector and classifier; known domains use the database, unknown domains use the ML model; results enter SQLite, analysis, API, and dashboard.">
-    <div class="system-top"><div class="network">${icon('globe')}<strong>Test Network</strong><small>(Authorized)</small></div><span class="arrow">→</span><div class="system-node">${icon('server')}<strong>DNS / Metadata<br>Collector</strong></div><span class="arrow">→</span><div class="system-node">${icon('file')}<strong>Domain Classifier</strong></div></div>
-    <div class="split-line"></div><div class="system-branches"><div><div class="branch-label green">Known Domain<br>(From Database)</div><span class="down-arrow">↓</span><div class="system-node green">${icon('database')}<strong>Domain Database</strong></div></div><div><div class="branch-label purple">Unknown Domain</div><span class="down-arrow">↓</span><div class="system-node purple">${icon('brain')}<strong>ML Model</strong></div></div></div>
-    <div class="join-line"></div><span class="center-arrow">↓</span><div class="system-node sqlite">${icon('database')}<strong>SQLite Database</strong></div><div class="split-line bottom-split"></div>
-    <div class="system-bottom"><div class="system-node">${icon('gear')}<strong>Analysis Engine</strong></div><span class="arrow">→</span><div class="system-node">${icon('cloud')}<strong>Kestrel API</strong></div><span class="arrow">→</span><div class="system-node">${icon('monitor')}<strong>Web Dashboard</strong></div></div>
-  </div>`;
+
+function apiURL(path) {
+  const { start, end } = getWindow();
+  const params = new URLSearchParams({
+    start: String(start),
+    end: String(end)
+  });
+
+  return `${path}?${params.toString()}`;
 }
-function mockups() {
-  return `<div class="mockup-grid"><div><h3>2. Device Details</h3><div class="device-mockup"><aside>‹</aside><div class="device-info"><b>Device: 192.168.1.10</b><br>DNS Requests: 452<div class="device-charts">${donut()}<ul class="legend">${[['Streaming',50,'streaming'],['Social Media',25,'social'],['Gaming',10,'gaming'],['Work/Productivity',15,'work']].map(([n,v,c])=>`<li><i class="dot ${c}"></i><span>${n}</span><span>${v}%</span></li>`).join('')}</ul></div></div><div class="mini-domains"><h4>Most Visited Domains</h4><p>1. &nbsp; youtube.com</p><p>2. &nbsp; reddit.com</p><p>3. &nbsp; github.com</p></div></div></div><div><h3>3. Activity Details (Alert + Unknown Domain)</h3><div class="mini-alert">${icon('alert')}<div><b>Potentially Unusual Activity</b><br>Device: 192.168.1.10<br>Current Requests: 850 &nbsp; Normal: 250</div><button class="primary" data-details>View Details</button></div><div class="unknown-domain">${icon('globe')}<div><b>Unknown Domain</b><br>exampledomain.com<br>ML Prediction: Gaming &nbsp; Confidence: 87% <small>(Model prediction, not a guarantee)</small></div></div></div></div>`;
+
+async function fetchJSON(path) {
+  const response = await fetch(apiURL(path), {
+    headers: { Accept: "application/json" }
+  });
+
+  if (!response.ok) {
+    let reason = "";
+    try {
+      const body = await response.json();
+      reason = body.error ? `: ${body.error}` : "";
+    } catch (_) {
+      // The response did not contain JSON.
+    }
+
+    throw new Error(`${path} returned HTTP ${response.status}${reason}`);
+  }
+
+  return response.json();
 }
-function visionBoard() {
-  const features = [['search','DNS Traffic<br>Monitoring','Collects DNS requests and basic network metadata.'],['file','Domain<br>Classification','Turns domains into easy-to-understand categories.'],['brain','Machine Learning<br>for Unknown Domains','Predicts the category for domains not in the predefined list.'],['chart','Network<br>Analytics Dashboard','Shows devices, categories, domains, trends, and bandwidth usage.'],['alert','Unusual Activity<br>Detection','Identifies activity that is noticeably different from normal usage.']];
-  const benefits = [['check','Simple','Easy-to-understand categories and visuals.'],['users','Accessible','Designed for users without advanced cybersecurity knowledge.'],['shield','Privacy-Focused','Uses DNS and network metadata, not traffic contents.'],['bulb','Actionable','Helps users understand usage patterns and notice unusual activity.']];
-  return `<div class="vision-board"><header class="board-banner"><div class="board-brand"><span class="bird-mark"></span><div><h1>KESTREL</h1><p>Intelligent Web Traffic Classification and Simple Usage Analytics</p></div></div><div class="target-user">${icon('users')}<div><h2>Target User</h2><p>Small business owners and small-business IT staff<br>who need an easy way to understand network activity<br>without advanced cybersecurity knowledge.</p></div></div><strong class="tagline">Simple insights.<br>Safer networks.<br>Stronger businesses.</strong></header>
-    <div class="board-top"><section class="board-section final-product">${sectionHeading(1,'FINAL PRODUCT','Main Dashboard')}${dashboard()}</section><section class="board-section user-workflow">${sectionHeading(2,'USER WORKFLOW','How Kestrel works')}<div class="workflow">${workflow()}</div></section><section class="board-section components">${sectionHeading(3,'MAJOR SYSTEM COMPONENTS','How the pieces fit together')}${systemDiagram()}</section></div>
-    <div class="board-middle"><section class="board-section features">${sectionHeading(4,'KEY FEATURES')}<div class="feature-grid">${features.map(([i,t,d],n)=>`<article>${icon(i)}<h3>${n+1}. ${t}</h3><p>${d}</p></article>`).join('')}</div></section><section class="board-section benefits">${sectionHeading(5,'WHAT MAKES KESTREL DIFFERENT?')}<h3 class="benefit-intro">Kestrel turns complicated network data<br>into information that a small business<br>can actually understand.</h3><div class="benefit-grid">${benefits.map(([i,t,d])=>`<article>${icon(i)}<h3>${t}</h3><p>${d}</p></article>`).join('')}</div></section></div>
-    <div class="board-bottom"><section class="board-section mockups">${sectionHeading(6,'ADDITIONAL SCREENS / MOCKUPS')}${mockups()}</section><footer class="board-footer"><h2>Kestrel gives small businesses<br>the visibility they need.</h2><p>Understand what’s happening on your network,<br>spot unusual activity, and make informed decisions<br>— without the complexity of enterprise tools.</p></footer></div>
-  </div>`;
+
+function getCategories(summary) {
+  return Array.isArray(summary?.category_counts)
+    ? summary.category_counts
+    : [];
 }
-const boardPage = document.body.dataset.page === 'vision-board';
-document.getElementById('app').innerHTML = boardPage ? visionBoard() : `<div class="standalone"><div class="preview-note"><span>KESTREL · Dashboard preview · Demo data</span><a href="vision-board.html">View vision board ↗</a></div>${dashboard()}</div>`;
-const dialog = document.createElement('dialog');
-dialog.className = 'detail-dialog';
-dialog.innerHTML = '<form method="dialog"><button class="dialog-close" aria-label="Close dialog">×</button></form><div id="dialog-content"></div>';
-document.body.append(dialog);
-function showDialog(title, content) { document.getElementById('dialog-content').innerHTML = `<h2>${title}</h2>${content}`; dialog.showModal(); }
-document.querySelectorAll('[data-details]').forEach(button => button.addEventListener('click', () => showDialog('Potentially Unusual Activity','<p class="demo-label">Illustrative demo data</p><p>Device <strong>192.168.1.10</strong> generated <strong>850 DNS requests</strong>, compared with a baseline of <strong>250</strong>: a <strong>240% increase</strong>.</p><p>This change is a prompt for investigation; it does not establish that activity is malicious.</p><hr><h3>Unknown domain</h3><p>exampledomain.com<br>ML prediction: Gaming · Confidence: 87%</p><small>Model prediction, not a guarantee.</small>')));
-document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => {
-  const view = button.dataset.view;
-  if (view === 'Dashboard') return;
-  const content = {
-    Devices: '<p class="demo-label">Demo data · 5 active devices</p><p>Featured device: <strong>192.168.1.10</strong></p><p>DNS requests: 452</p><p>Streaming: 50% · Social Media: 25% · Gaming: 10% · Work/Productivity: 15%</p>',
-    Domains: domainTable(),
-    Alerts: '<p>2 illustrative activity items: an increase in DNS requests and an unknown-domain prediction.</p><p>Use View Details on the dashboard to inspect the sample alert.</p>',
-    Settings: '<p>This is a frontend preview. Capture configuration, data retention, and alert thresholds will be connected when the backend is implemented.</p>'
-  };
-  showDialog(view, content[view]);
-}));
-dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+
+function getCategoryTotal(categories) {
+  return categories.reduce(
+    (total, item) => total + (Number(item.dns_requests) || 0),
+    0
+  );
+}
+
+function renderCategoryChart(categories) {
+  const total = getCategoryTotal(categories);
+
+  if (!total) {
+    return `
+      <div class="category-chart">
+        <div class="donut" style="background:#eaf3fc">
+          <div class="donut-center">
+            <strong>0</strong>
+            <span>requests</span>
+          </div>
+        </div>
+        <div class="legend">
+          <p>No completed category data is available for this time range.</p>
+        </div>
+      </div>`;
+  }
+
+  let current = 0;
+  const segments = categories.map((item, index) => {
+    const count = Number(item.dns_requests) || 0;
+    const start = current;
+    current += (count / total) * 100;
+    return `${categoryColors[index % categoryColors.length]} ${start}% ${current}%`;
+  });
+
+  const gradient = `conic-gradient(${segments.join(", ")})`;
+
+  const legend = categories.map((item, index) => {
+    const count = Number(item.dns_requests) || 0;
+    const percent = percentage(count, total);
+
+    return `
+      <div class="legend-item">
+        <span class="legend-dot"
+          style="background:${categoryColors[index % categoryColors.length]}"></span>
+        <span class="legend-label">${escapeHTML(item.label || item.category_id || "Other")}</span>
+        <strong>${percent}%</strong>
+        <span class="legend-count">${number(count)}</span>
+      </div>`;
+  }).join("");
+
+  return `
+    <div class="category-chart">
+      <div class="donut" style="background:${gradient}">
+        <div class="donut-center">
+          <strong>${number(total)}</strong>
+          <span>classified</span>
+        </div>
+      </div>
+      <div class="legend">${legend}</div>
+    </div>`;
+}
+
+function renderTrafficChart(rows) {
+  if (!rows.length) {
+    return `
+      <div class="traffic-chart empty-chart">
+        <p>No traffic data is available for this time range yet.</p>
+      </div>`;
+  }
+
+  const values = rows.map(item => Number(item.dns_requests) || 0);
+  const maxValue = Math.max(...values, 1);
+  const width = 640;
+  const height = 190;
+  const left = 42;
+  const right = 12;
+  const top = 12;
+  const bottom = 34;
+  const chartWidth = width - left - right;
+  const chartHeight = height - top - bottom;
+
+  const points = values.map((value, index) => {
+    const x = rows.length === 1
+      ? left + chartWidth / 2
+      : left + (index / (rows.length - 1)) * chartWidth;
+    const y = top + chartHeight - (value / maxValue) * chartHeight;
+    return { x, y, value, row: rows[index] };
+  });
+
+  const line = points.map(point => `${point.x},${point.y}`).join(" ");
+  const area = [
+    `${points[0].x},${top + chartHeight}`,
+    ...points.map(point => `${point.x},${point.y}`),
+    `${points[points.length - 1].x},${top + chartHeight}`
+  ].join(" ");
+
+  const gridLines = [0, 0.5, 1].map(fraction => {
+    const y = top + chartHeight * fraction;
+    const label = Math.round(maxValue * (1 - fraction));
+
+    return `
+      <line x1="${left}" y1="${y}" x2="${width - right}" y2="${y}"
+        stroke="#e3effb" stroke-width="1"/>
+      <text x="${left - 8}" y="${y + 4}" text-anchor="end"
+        fill="#6885a5" font-size="10">${number(label)}</text>`;
+  }).join("");
+
+  const labelIndexes = [...new Set([
+    0,
+    Math.floor((rows.length - 1) / 2),
+    rows.length - 1
+  ])];
+
+  const labels = labelIndexes.map(index => {
+    const point = points[index];
+    const timestamp = Number(point.row.time_window);
+    const label = Number.isFinite(timestamp)
+      ? new Date(timestamp * 1000).toLocaleString([], {
+          month: "short",
+          day: "numeric",
+          hour: "numeric"
+        })
+      : "";
+
+    return `
+      <text x="${point.x}" y="${height - 8}" text-anchor="middle"
+        fill="#6885a5" font-size="10">${escapeHTML(label)}</text>`;
+  }).join("");
+
+  const dots = points.map(point => `
+    <circle cx="${point.x}" cy="${point.y}" r="3.5"
+      fill="#0876ff" stroke="#ffffff" stroke-width="1.5">
+      <title>${escapeHTML(number(point.value))} DNS requests</title>
+    </circle>`).join("");
+
+  return `
+    <div class="traffic-chart">
+      <svg viewBox="0 0 ${width} ${height}" role="img"
+        aria-label="DNS requests over time">
+        ${gridLines}
+        <polygon points="${area}" fill="#0876ff" opacity="0.10"/>
+        <polyline points="${line}" fill="none" stroke="#0876ff"
+          stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+        ${dots}
+        ${labels}
+      </svg>
+    </div>`;
+}
+
+function renderDomainTable(domains) {
+  if (!domains.length) {
+    return `<p class="empty-message">No domain summary data is available yet.</p>`;
+  }
+
+  return `
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Domain</th>
+            <th>DNS requests</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${domains.map(item => `
+            <tr>
+              <td>${escapeHTML(item.domain)}</td>
+              <td>${number(item.dns_requests)}</td>
+            </tr>`).join("")}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function dashboardMarkup() {
+  const summary = state.summary || {};
+  const categories = getCategories(summary);
+  const categoryTotal = getCategoryTotal(categories);
+  const topCategory = categories[0]?.label || "Not available";
+  const alerts = state.alerts.length;
+  const rangeLabel = state.range === "7d" ? "Last 7 days" : "Last 24 hours";
+
+  return `
+    <div class="standalone">
+      <div class="preview-note">
+        <span>KESTREL · Network analytics</span>
+        <a href="/vision-board">View vision board ↗</a>
+      </div>
+
+      <div class="dashboard-shell">
+        <aside class="sidebar">
+          <a class="brand" href="/dashboard">
+            <span class="brand-mark">K</span>
+            <span>KESTREL</span>
+          </a>
+          <nav class="sidebar-nav" aria-label="Main navigation">
+            <button class="nav-item active" data-view="Dashboard">
+              ${icon("dashboard")}<span>Dashboard</span>
+            </button>
+            <button class="nav-item" data-view="Devices">
+              ${icon("devices")}<span>Devices</span>
+            </button>
+            <button class="nav-item" data-view="Domains">
+              ${icon("domains")}<span>Domains</span>
+            </button>
+            <button class="nav-item" data-view="Alerts">
+              ${icon("alerts")}<span>Alerts</span>
+              <span class="nav-count">${number(alerts)}</span>
+            </button>
+            <button class="nav-item" data-view="Settings">
+              ${icon("settings")}<span>Settings</span>
+            </button>
+          </nav>
+          <div class="sidebar-footer">
+            <span class="status-dot"></span>
+            <span>Local analytics</span>
+          </div>
+        </aside>
+
+        <section class="dashboard-main">
+          <header class="dashboard-heading">
+            <div>
+              <p class="eyebrow">NETWORK OVERVIEW</p>
+              <h1>Network Traffic Dashboard</h1>
+              <p class="muted">A simple overview of DNS activity and usage patterns.</p>
+            </div>
+            <div class="heading-actions">
+              <label for="range-select">Time range</label>
+              <select id="range-select" aria-label="Select time range">
+                <option value="24h" ${state.range === "24h" ? "selected" : ""}>Last 24 hours</option>
+                <option value="7d" ${state.range === "7d" ? "selected" : ""}>Last 7 days</option>
+              </select>
+              <button class="refresh-button" id="refresh-button">Refresh</button>
+            </div>
+          </header>
+
+          <p id="dashboard-status" role="status" aria-live="polite">
+            ${state.loading ? "Loading analytics…" : ""}
+          </p>
+
+          ${state.error ? `
+            <div class="error-state" role="alert">
+              <strong>Could not load dashboard data.</strong>
+              <p>${escapeHTML(state.error)}</p>
+              <p>Make sure Flask is running and try refreshing.</p>
+              <button id="retry-button">Try again</button>
+            </div>` : ""}
+
+          <div class="metrics">
+            <article class="metric card">
+              <span class="metric-label">Active Devices</span>
+              <span class="metric-value">${number(summary.active_clients)}</span>
+              <span class="metric-note">${rangeLabel}</span>
+            </article>
+            <article class="metric card">
+              <span class="metric-label">DNS Requests</span>
+              <span class="metric-value">${number(summary.total_dns_requests)}</span>
+              <span class="metric-note">${rangeLabel}</span>
+            </article>
+            <article class="metric card">
+              <span class="metric-label">Top Category</span>
+              <span class="metric-value metric-category">${escapeHTML(topCategory)}</span>
+              <span class="metric-note">${number(categoryTotal)} classified requests</span>
+            </article>
+            <article class="metric card">
+              <span class="metric-label">Unusual Activity</span>
+              <span class="metric-value">${number(alerts)}</span>
+              <span class="metric-note">Items meeting the current rule</span>
+            </article>
+          </div>
+
+          <div class="chart-grid">
+            <article class="card">
+              <div class="card-heading">
+                <div>
+                  <h2>Usage Categories</h2>
+                  <p>DNS requests with completed classifications</p>
+                </div>
+              </div>
+              ${renderCategoryChart(categories)}
+            </article>
+
+            <article class="card">
+              <div class="card-heading">
+                <div>
+                  <h2>DNS Traffic Over Time</h2>
+                  <p>Requests grouped into hourly intervals</p>
+                </div>
+              </div>
+              ${renderTrafficChart(state.traffic)}
+            </article>
+          </div>
+
+          <div class="detail-grid">
+            <article class="card activity-card">
+              <div class="card-heading">
+                <div>
+                  <h2>Top Domains</h2>
+                  <p>Aggregated DNS request counts</p>
+                </div>
+                <button class="text-button" data-view="Domains">View all available ↗</button>
+              </div>
+              ${renderDomainTable(state.domains)}
+            </article>
+
+            <article class="card activity-card">
+              <div class="card-heading">
+                <div>
+                  <h2>Activity Overview</h2>
+                  <p>Current rule-based observations</p>
+                </div>
+              </div>
+              ${renderAlertSummary()}
+            </article>
+          </div>
+
+          <footer class="dashboard-footer">
+            <span>Kestrel · Lightweight DNS usage analytics</span>
+            <span>Classification results are estimates, not guarantees.</span>
+          </footer>
+        </section>
+      </div>
+    </div>`;
+}
+
+function renderAlertSummary() {
+  if (!state.alerts.length) {
+    return `
+      <div class="empty-message">
+        <strong>No activity items met the current rule.</strong>
+        <p>This does not guarantee that all network activity is safe.</p>
+      </div>`;
+  }
+
+  return `
+    <div class="alert-summary">
+      <p><strong>${number(state.alerts.length)}</strong>
+        activity item(s) met the current DNS request threshold.</p>
+      <p>These are prompts for review, not proof of malicious activity.</p>
+      <button class="text-button" data-view="Alerts">Review alert summary ↗</button>
+    </div>`;
+}
+
+function visionBoardMarkup() {
+  return `
+    <div class="standalone">
+      <div class="preview-note">
+        <span>KESTREL · Project vision board</span>
+        <a href="/dashboard">Back to dashboard ↗</a>
+      </div>
+      <section class="dashboard-main vision-board">
+        <header class="dashboard-heading">
+          <div>
+            <p class="eyebrow">TEAM GOOD FRIENDS</p>
+            <h1>Kestrel</h1>
+            <p class="muted">Intelligent Web Traffic Classification and Simple Usage Analytics</p>
+          </div>
+        </header>
+        <div class="detail-grid">
+          <article class="card">
+            <h2>Our goal</h2>
+            <p>Give small businesses a straightforward way to understand DNS traffic and general network usage without needing a dedicated cybersecurity team.</p>
+          </article>
+          <article class="card">
+            <h2>How it works</h2>
+            <p>Network DNS data is captured, processed, classified, stored, and summarized in a dashboard.</p>
+          </article>
+          <article class="card">
+            <h2>What it shows</h2>
+            <p>Aggregated request counts, usage categories, common domains, traffic over time, and simple rule-based activity observations.</p>
+          </article>
+          <article class="card">
+            <h2>Privacy and limitations</h2>
+            <p>Kestrel is designed for authorized test networks. DNS metadata can still be sensitive. Categories and activity rules provide insights, not definitive security judgments.</p>
+          </article>
+        </div>
+        <div class="card">
+          <h2>Data pipeline</h2>
+          <p>Network → Capture → Process → Classify → Store → Analyze → Dashboard</p>
+          <p><a href="/dashboard">Open the live analytics dashboard ↗</a></p>
+        </div>
+      </section>
+    </div>`;
+}
+
+function ensureDialog() {
+  let dialog = document.getElementById("detail-dialog");
+  if (dialog) return dialog;
+
+  dialog = document.createElement("dialog");
+  dialog.id = "detail-dialog";
+  dialog.className = "detail-dialog";
+  dialog.innerHTML = `
+    <form method="dialog">
+      <button class="dialog-close" aria-label="Close dialog">×</button>
+    </form>
+    <div id="dialog-content"></div>`;
+  document.body.append(dialog);
+
+  dialog.addEventListener("click", event => {
+    if (event.target === dialog) dialog.close();
+  });
+
+  return dialog;
+}
+
+function showDialog(title, content) {
+  const dialog = ensureDialog();
+  document.getElementById("dialog-content").innerHTML =
+    `<h2>${escapeHTML(title)}</h2>${content}`;
+
+  if (typeof dialog.showModal === "function") {
+    dialog.showModal();
+  } else {
+    dialog.setAttribute("open", "");
+  }
+}
+
+function openView(view) {
+  if (view === "Dashboard") return;
+
+  if (view === "Devices") {
+    showDialog(
+      "Device Overview",
+      `<p>This dashboard displays the number of distinct devices in the selected time range.</p>
+       <p>Individual device IP addresses are not shown here.</p>`
+    );
+    return;
+  }
+
+  if (view === "Domains") {
+    showDialog(
+      "Top Domains",
+      renderDomainTable(state.domains)
+    );
+    return;
+  }
+
+  if (view === "Alerts") {
+    const content = state.alerts.length
+      ? `<p>${number(state.alerts.length)} activity item(s) met the configured DNS request threshold.</p>
+         <p>Threshold: ${number(state.alerts[0].threshold)} requests in the selected time range.</p>
+         <p>Individual device addresses are intentionally hidden in this dashboard.</p>
+         <p>High DNS request counts can have legitimate explanations and should be investigated in context.</p>`
+      : `<p>No activity items met the current threshold in this time range.</p>
+         <p>This does not guarantee that all activity is safe.</p>`;
+
+    showDialog("Activity Review", content);
+    return;
+  }
+
+  if (view === "Settings") {
+    showDialog(
+      "Dashboard Settings",
+      `<p><strong>Time range:</strong> Use the selector at the top of the dashboard.</p>
+       <p><strong>Refresh:</strong> Reloads analytics from the Flask API.</p>
+       <p><strong>Data:</strong> This page uses aggregated API responses. The internal DNS page is separate, but it is not protected by authentication just because it has a separate URL.</p>
+       <p><strong>Classification:</strong> Category results are estimates and may be incomplete.</p>`
+    );
+  }
+}
+
+function attachEvents() {
+  const rangeSelect = document.getElementById("range-select");
+  const refreshButton = document.getElementById("refresh-button");
+  const retryButton = document.getElementById("retry-button");
+
+  if (rangeSelect) {
+    rangeSelect.addEventListener("change", async event => {
+      state.range = event.target.value === "7d" ? "7d" : "24h";
+      await loadDashboard();
+    });
+  }
+
+  if (refreshButton) {
+    refreshButton.addEventListener("click", loadDashboard);
+  }
+
+  if (retryButton) {
+    retryButton.addEventListener("click", loadDashboard);
+  }
+
+  document.querySelectorAll("[data-view]").forEach(button => {
+    button.addEventListener("click", () => openView(button.dataset.view));
+  });
+}
+
+async function loadDashboard() {
+  state.loading = true;
+  state.error = "";
+
+  const app = document.getElementById("app");
+  app.innerHTML = dashboardMarkup();
+  attachEvents();
+
+  try {
+    const [summary, domains, traffic, alerts] = await Promise.all([
+      fetchJSON(API.summary),
+      fetchJSON(API.domains),
+      fetchJSON(API.traffic),
+      fetchJSON(API.alerts)
+    ]);
+
+    state.summary = summary;
+    state.domains = Array.isArray(domains.domains) ? domains.domains : [];
+    state.traffic = Array.isArray(traffic.traffic) ? traffic.traffic : [];
+    state.alerts = Array.isArray(alerts.alerts) ? alerts.alerts : [];
+  } catch (error) {
+    state.error = error instanceof Error
+      ? error.message
+      : "An unknown error occurred.";
+  } finally {
+    state.loading = false;
+    app.innerHTML = dashboardMarkup();
+    attachEvents();
+
+    const status = document.getElementById("dashboard-status");
+    if (status) {
+      status.textContent = state.error
+        ? "Dashboard data could not be loaded."
+        : `Updated ${new Date().toLocaleTimeString()}`;
+    }
+  }
+}
+
+async function start() {
+  const app = document.getElementById("app");
+
+  if (!app) return;
+
+  if (document.body.dataset.page === "vision-board") {
+    app.innerHTML = visionBoardMarkup();
+    return;
+  }
+
+  await loadDashboard();
+}
+
+document.addEventListener("DOMContentLoaded", start);
