@@ -297,7 +297,6 @@ function dashboardMarkup() {
     <div class="standalone">
       <div class="preview-note">
         <span>KESTREL · Network analytics</span>
-        <a href="/vision-board">View vision board ↗</a>
       </div>
 
       <div class="dashboard-shell">
