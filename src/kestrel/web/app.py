@@ -45,9 +45,15 @@ def create_app(database=None):
         finally:
             connection.close()
 
+
     @app.get("/")
     def dashboard():
-        return render_template("live.html")
+        return render_template("dashboard.html")
+
+    @app.get("/dashboard")
+    def dashboard_page():
+        return render_template("dashboard.html")
+
 
     @app.post("/api/events")
     def ingest():
