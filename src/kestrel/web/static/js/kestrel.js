@@ -5,7 +5,8 @@ const API = {
   summary: "/api/summary",
   domains: "/api/top-domains",
   traffic: "/api/traffic-over-time",
-  alerts: "/api/alerts"
+  alerts: "/api/alerts",
+  recent: "/api/recent-classifications"
 };
 
 const state = {
@@ -14,6 +15,7 @@ const state = {
   domains: [],
   traffic: [],
   alerts: [],
+  recent: [],
   loading: true,
   error: ""
 };
@@ -68,7 +70,8 @@ function percentage(value, total) {
 }
 
 function getWindow() {
-  const end = Math.floor(Date.now() / 1000);
+  // API windows are end-exclusive; include events submitted this second.
+  const end = Math.floor(Date.now() / 1000) + 1;
   const duration = state.range === "7d"
     ? 7 * 24 * 60 * 60
     : 24 * 60 * 60;
@@ -181,7 +184,15 @@ function renderTrafficChart(rows) {
       </div>`;
   }
 
-  const values = rows.map(item => Number(item.dns_requests) || 0);
+  // Keep elapsed hours on the x-axis, including hours with no stored events.
+  const buckets = new Map(rows.map(row => [Number(row.time_window), Number(row.dns_requests) || 0]));
+  const firstHour = Math.min(...buckets.keys());
+  const lastHour = Math.max(...buckets.keys());
+  rows = [];
+  for (let hour = firstHour; hour <= lastHour; hour += 3600) {
+    rows.push({ time_window: hour, dns_requests: buckets.get(hour) || 0 });
+  }
+  const values = rows.map(item => item.dns_requests);
   const maxValue = Math.max(...values, 1);
   const width = 640;
   const height = 190;
@@ -236,7 +247,7 @@ function renderTrafficChart(rows) {
       : "";
 
     return `
-      <text x="${point.x}" y="${height - 8}" text-anchor="middle"
+      <text x="${point.x}" y="${height - 8}" text-anchor="${index === 0 ? "start" : index === rows.length - 1 ? "end" : "middle"}"
         fill="#6885a5" font-size="10">${escapeHTML(label)}</text>`;
   }).join("");
 
@@ -285,6 +296,30 @@ function renderDomainTable(domains) {
     </div>`;
 }
 
+function classificationText(result) {
+  const category = (result.category_id || "unknown").replaceAll("_", " ");
+  const method = { lookup: "Known-domain lookup", ml: "ML fallback", unknown: "Unknown" };
+  const reason = {
+    exact_match: "Exact match in the domain database",
+    prediction_accepted: "Model prediction accepted",
+    low_confidence: "ML fallback abstained: score below the acceptance threshold",
+    model_unavailable: "ML model unavailable",
+    classification_failed: "Classification failed",
+    invalid_hostname: "Unsupported hostname"
+  };
+  return `${category} · ${method[result.method] || "Pending"} · ${reason[result.reason] || result.status || "Pending"}`;
+}
+
+function recentMarkup() {
+  return `<article class="card recent-classifications">
+    <h2>Recent classifications</h2>
+    <p>Latest 20 requests across all time. Manual tests appear here even outside the top domains.</p>
+    <div class="recent-table-wrap"><table><thead><tr><th>Domain</th><th>Client</th><th>Classification</th></tr></thead>
+    <tbody>${state.recent.map(row => `<tr><td>${escapeHTML(row.domain)}</td><td>${escapeHTML(row.client_ip)}</td>
+      <td>${escapeHTML(classificationText(row))}</td></tr>`).join("") || '<tr><td colspan="3">No requests yet. Test a website above.</td></tr>'}</tbody></table></div>
+  </article>`;
+}
+
 function dashboardMarkup() {
   const summary = state.summary || {};
   const categories = getCategories(summary);
@@ -319,7 +354,7 @@ function dashboardMarkup() {
               ${icon("alerts")}<span>Alerts</span>
               <span class="nav-count">${number(alerts)}</span>
             </button>
-            <button class="nav-item" data-view="Settings">
+            <button class="nav-item" disabled title="For future use" aria-label="Settings — for future use">
               ${icon("settings")}<span>Settings</span>
             </button>
           </nav>
@@ -425,6 +460,8 @@ function dashboardMarkup() {
               ${renderAlertSummary()}
             </article>
           </div>
+
+          ${recentMarkup()}
 
           <footer class="dashboard-footer">
             <span>Kestrel · Lightweight DNS usage analytics</span>
@@ -561,15 +598,6 @@ function openView(view) {
     return;
   }
 
-  if (view === "Settings") {
-    showDialog(
-      "Dashboard Settings",
-      `<p><strong>Time range:</strong> Use the selector at the top of the dashboard.</p>
-       <p><strong>Refresh:</strong> Reloads analytics from the Flask API.</p>
-       <p><strong>Data:</strong> This page uses aggregated API responses. The internal DNS page is separate, but it is not protected by authentication just because it has a separate URL.</p>
-       <p><strong>Classification:</strong> Category results are estimates and may be incomplete.</p>`
-    );
-  }
 }
 
 function attachEvents() {
@@ -606,17 +634,19 @@ async function loadDashboard() {
   attachEvents();
 
   try {
-    const [summary, domains, traffic, alerts] = await Promise.all([
+    const [summary, domains, traffic, alerts, recent] = await Promise.all([
       fetchJSON(API.summary),
       fetchJSON(API.domains),
       fetchJSON(API.traffic),
-      fetchJSON(API.alerts)
+      fetchJSON(API.alerts),
+      fetchJSON(API.recent)
     ]);
 
     state.summary = summary;
     state.domains = Array.isArray(domains.domains) ? domains.domains : [];
     state.traffic = Array.isArray(traffic.traffic) ? traffic.traffic : [];
     state.alerts = Array.isArray(alerts.alerts) ? alerts.alerts : [];
+    state.recent = Array.isArray(recent.events) ? recent.events : [];
   } catch (error) {
     state.error = error instanceof Error
       ? error.message
@@ -646,6 +676,9 @@ async function start() {
   }
 
   await loadDashboard();
+  setInterval(() => {
+    if (!state.loading && !document.querySelector("dialog[open]")) loadDashboard();
+  }, 3000);
 }
 
 document.addEventListener("DOMContentLoaded", start);

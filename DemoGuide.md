@@ -1,4 +1,6 @@
-For class 10/6/2026
+For the current UI and database demo, use [Pipeline demo](docs/pipeline-demo.md).
+
+Historical walkthrough for class 10/6/2026
 
 Start webapp: -----------------------
 

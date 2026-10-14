@@ -9,7 +9,8 @@ from urllib.request import Request, urlopen
 def send_event(event, endpoint):
     request = Request(endpoint, data=json.dumps(event).encode(),
                       headers={'Content-Type': 'application/json'}, method='POST')
-    with urlopen(request, timeout=10) as response:
+    # The first lookup miss may need to load the local ML bundle.
+    with urlopen(request, timeout=60) as response:
         return json.load(response)
 
 

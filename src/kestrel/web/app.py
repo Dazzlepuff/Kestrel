@@ -7,10 +7,14 @@ import json
 import math
 import os
 import sqlite3
+import time
+import uuid
+from urllib.parse import urlsplit
 from contextlib import contextmanager
 from pathlib import Path
 
 from flask import Flask, jsonify, render_template, request
+import idna
 
 from src.kestrel.storage.database import initialize_database
 from src.kestrel.classification.pipeline import DomainClassificationPipeline
@@ -21,6 +25,30 @@ from src.kestrel.analytics.queries import (
     get_traffic_over_time,
     get_unusual_activity,
 )
+
+
+def normalize_website(website):
+    """Extract a validated IDNA hostname from a domain or HTTP(S) URL."""
+    if not isinstance(website, str):
+        raise ValueError("Enter a domain or an http/https URL")
+    website = website.strip()
+    if not website or len(website) > 4096 or any(char.isspace() for char in website):
+        raise ValueError("Enter a domain or URL without spaces")
+    parsed = urlsplit(website if "://" in website else "//" + website)
+    if parsed.scheme and parsed.scheme.lower() not in {"http", "https"}:
+        raise ValueError("Use an http or https URL")
+    if parsed.username is not None or parsed.password is not None:
+        raise ValueError("Use a URL without credentials")
+    host = parsed.hostname
+    # Reading port also validates malformed/out-of-range port values.
+    _ = parsed.port
+    if not host:
+        raise ValueError("Enter a valid hostname")
+    host = idna.encode(host.rstrip(".").lower(), uts46=True,
+                       transitional=False).decode("ascii")
+    if len(host) > 253 or "." not in host or host.rsplit(".", 1)[-1].isdigit():
+        raise ValueError("Enter a website hostname, not an IP address or local name")
+    return host
 
 
 def create_app(database=None):
@@ -57,7 +85,20 @@ def create_app(database=None):
 
     @app.post("/api/events")
     def ingest():
-        event = request.get_json(silent=True)
+        return store_event(request.get_json(silent=True))
+
+    @app.post("/api/test-domain")
+    def test_domain():
+        """Record a synthetic event for a hostname without visiting the website."""
+        data = request.get_json(silent=True)
+        try:
+            host = normalize_website(data.get("website") if isinstance(data, dict) else None)
+        except (ValueError, idna.IDNAError) as error:
+            return jsonify(error=str(error)), 400
+        return store_event({"ts": time.time(), "uid": "manual-" + uuid.uuid4().hex,
+                            "id.orig_h": "192.0.2.99", "query": host})
+
+    def store_event(event):
 
         try:
             if not isinstance(event, dict):
@@ -115,8 +156,13 @@ def create_app(database=None):
             )
             inserted = result.rowcount == 1
             classifier.classify_and_store(db, event_id, domain)
+            classification = dict(db.execute(
+                "SELECT category_id, method, reason, status, model_version "
+                "FROM classification_results WHERE event_id = ?", (event_id,)
+            ).fetchone())
 
-        return jsonify(stored=inserted, event_id=event_id), (
+        return jsonify(stored=inserted, event_id=event_id, domain=domain,
+                       classification=classification), (
             201 if inserted else 200
         )
 
@@ -137,6 +183,18 @@ def create_app(database=None):
             ).fetchall()
 
         return jsonify(total=total, events=[dict(row) for row in rows])
+
+    @app.get("/api/recent-classifications")
+    def recent_classifications():
+        with connect() as db:
+            rows = db.execute("""
+                SELECT e.timestamp, e.domain, e.client_ip, c.category_id,
+                       c.method, c.reason, c.status, c.model_version
+                FROM dns_events e LEFT JOIN classification_results c
+                  ON e.event_id = c.event_id
+                ORDER BY e.timestamp DESC, e.event_id DESC LIMIT 20
+            """).fetchall()
+        return jsonify(events=[dict(row) for row in rows])
 
     @app.get("/api/summary")
     def summary():
