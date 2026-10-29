@@ -17,6 +17,9 @@ See [deployment](../docs/deployment.md) and the [lab validation record](../docs/
 - `setup_dashboard_relay.sh`: provision only the dedicated Proxmox relay account from the VM's public key.
 - `restrict_relay_ssh.sh`: validate and apply dedicated-account forwarding limits while checking that administrator SSH settings stay identical.
 - `configure_lab_startup.sh`: set startup ordering for verified lab VMs 200 and 201; no guest restart.
+- `proxmox_portable.py`: stage private management, apply a cutover with timed rollback, and confirm from the demo-side console.
+- `check_portable_host.py` / `check_portable_guest.py`: verify local DNS ingestion and dashboard readiness separately from venue Internet availability.
+- `Open-KestrelDemo.ps1`: open the private-side dashboard tunnel from a Windows demo laptop with the server public key pinned.
 
 ## Domain dataset
 

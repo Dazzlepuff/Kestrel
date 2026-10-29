@@ -24,6 +24,7 @@ model is included, so import your dataset to enable lookup classifications.
 
 The [lab validation record](docs/deployment-validation.md) records live ingestion,
 authenticated dashboard access, recovery checks, and remaining telemetry limits.
+For the self-contained ThinkPad/Omada kit, see the [portable demo guide](docs/portable-demo.md).
 
 ## Minimal live pipeline
 

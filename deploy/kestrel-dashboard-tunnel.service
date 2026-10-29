@@ -5,7 +5,7 @@ Wants=network-online.target
 
 [Service]
 User=kestrel
-ExecStart=/usr/bin/ssh -NT -i /home/kestrel/.ssh/dashboard_tunnel -o IdentitiesOnly=yes -o ExitOnForwardFailure=yes -o ConnectTimeout=10 -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o UserKnownHostsFile=/home/kestrel/.ssh/proxmox_known_hosts -o StrictHostKeyChecking=yes -R 127.0.0.1:13000:127.0.0.1:3000 kestrel-tunnel@192.168.0.67
+ExecStart=/usr/bin/ssh -NT -i /home/kestrel/.ssh/dashboard_tunnel -o IdentitiesOnly=yes -o ExitOnForwardFailure=yes -o ConnectTimeout=10 -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o UserKnownHostsFile=/home/kestrel/.ssh/proxmox_known_hosts -o StrictHostKeyChecking=yes -R 127.0.0.1:13000:127.0.0.1:3000 kestrel-tunnel@10.10.10.2
 Restart=always
 RestartSec=15
 NoNewPrivileges=true

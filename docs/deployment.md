@@ -1,5 +1,9 @@
 # Proxmox / pfSense deployment
 
+For the portable management addresses and cutover procedure, use the
+[portable demo guide](portable-demo.md). The dated host facts below describe
+the original home-network deployment.
+
 ## What the repository actually runs
 
 Flask serves HTML/CSS/JavaScript and JSON analytics APIs. SQLite stores DNS
@@ -94,12 +98,12 @@ access, put a trusted HTTPS proxy in front and restrict access to demo admins.
 Do not expose Basic authentication over ordinary guest-network HTTP. Port 8000
 is internal to Docker; only 3000/loopback and 5514/UDP are published.
 
-## Private home-network dashboard relay
+## Private dashboard relay
 
-The VM connects to a dedicated `kestrel-tunnel` account on Proxmox, forwarding
+The VM connects to a dedicated `kestrel-tunnel` account at **10.10.10.2** on Proxmox, forwarding
 the dashboard to **Proxmox loopback port 13000**. It stays attached to vmbr1 only.
-The isolation policy permits only `10.10.10.200 -> 192.168.0.67 TCP 22` for this
-purpose; other guest-to-home traffic remains blocked.
+Both endpoints are on the private demo subnet; an upstream management exception
+is not required. Portable isolation blocks access to upstream private networks.
 
 To reproduce, generate an Ed25519 key as the VM's `kestrel` user:
 `ssh-keygen -t ed25519 -N '' -f ~/.ssh/dashboard_tunnel`. Transfer only its public
@@ -116,10 +120,10 @@ port 13000, disables Unix socket forwarding, and expires unresponsive relay
 clients using 30-second keepalives with two missed replies. The guest retries
 after 15 seconds and limits connection establishment to 10 seconds.
 
-From a home-side admin computer with an administrator SSH key:
+From an administrator laptop on the Omada Wi-Fi:
 
 ```sh
-ssh -N -L 127.0.0.1:3000:127.0.0.1:13000 root@192.168.0.67
+ssh -N -L 127.0.0.1:3000:127.0.0.1:13000 root@10.10.10.2
 ```
 
 Then open `http://127.0.0.1:3000`; the HTTP traffic is inside SSH tunnels.
