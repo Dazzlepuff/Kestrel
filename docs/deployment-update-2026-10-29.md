@@ -1,5 +1,11 @@
 # Deployment update — October 29, 2026
 
+Later that day, the portable network cutover, host restart, and disconnected
+uplink readiness test were completed. See [the portable demo guide](portable-demo.md)
+for current management addresses, resolver logging recovery, and the
+operator-reported final validation. The observations below describe the earlier
+application deployment.
+
 The merged Suzuko dashboard is deployed on the existing Kestrel VM 201 at
 10.10.10.200. Production application source is commit **a210cb8** from
 `integration/suzuko-dashboard`. Both services now use `kestrel:a210cb8`, with

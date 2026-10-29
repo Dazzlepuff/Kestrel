@@ -15,6 +15,21 @@ The Omada router retains its current routing/Wi-Fi configuration. NAT still
 combines wireless clients under its uplink address; portability does not fix
 per-device attribution.
 
+## Validation recorded October 29, 2026
+
+The operator confirmed the private-side network cutover and readiness checks.
+After restarting the ThinkPad and reconnecting the laptop to Omada Wi-Fi, the
+operator confirmed that the dashboard worked through the SSH tunnel.
+
+With the built-in Ethernet uplink disconnected and the USB Ethernet connection
+retained, the operator reported every local readiness check passed, **1,411
+stored events**, and `Venue Internet: unavailable; local readiness passed`.
+This checks local DNS, fresh syslog ingestion, database integrity, and
+authenticated dashboard access. These final results were reported by the
+operator; the workstation running Codex cannot reach the private network after
+cutover. A move to a different venue uplink and a Wi-Fi-only uplink have not
+been tested.
+
 ## Cabling and startup
 
 1. Connect the venue Ethernet to the ThinkPad's built-in Ethernet port (`nic0`).
