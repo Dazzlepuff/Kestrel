@@ -281,13 +281,16 @@ Create a consistent backup before updating:
 ```sh
 docker compose exec -T web python -m scripts.maintain backup /tmp/kestrel-backup.sqlite3
 mkdir -p backups
-docker compose cp web:/tmp/kestrel-backup.sqlite3 backups/kestrel-$(date +%Y%m%dT%H%M%S).sqlite3
+umask 077
+docker compose exec -T web cat /tmp/kestrel-backup.sqlite3 > backups/kestrel-$(date +%Y%m%dT%H%M%S).sqlite3
 docker compose exec -T web rm /tmp/kestrel-backup.sqlite3
 # Pull a reviewed revision, set KESTREL_IMAGE_TAG in .env to that revision, then:
 sh scripts/deploy.sh
 ```
 
 Keep backups private and outside Git. Record the deployed commit and image ID.
+The direct file stream handles the container's temporary filesystem; Docker's
+copy API could not retrieve that backup in the deployed lab.
 The database change is additive (`dns_event_metadata`); existing databases and
 APIs remain compatible. Roll back by checking out the previous reviewed revision
 and rebuilding with the same volume. Stop web/collector before restoring a backup
