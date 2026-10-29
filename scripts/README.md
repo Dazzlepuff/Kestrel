@@ -20,6 +20,10 @@ See [deployment](../docs/deployment.md) and the [lab validation record](../docs/
 - `proxmox_portable.py`: stage private management, apply a cutover with timed rollback, and confirm from the demo-side console.
 - `check_portable_host.py` / `check_portable_guest.py`: verify local DNS ingestion and dashboard readiness separately from venue Internet availability.
 - `Open-KestrelDemo.ps1`: open the private-side dashboard tunnel from a Windows demo laptop with the server public key pinned.
+- `check_classifier_assets.py`: verify the real model, abstention, exact lookup priority, and DB-miss inference without creating DNS events.
+- `build_ml_package.py`: package curated source, verified classifier assets, and Linux CPU wheels for offline deployment.
+- `Deploy-KestrelML.ps1`: upload and run that package from the Windows laptop on Omada Wi-Fi.
+- `deploy_ml_host.py` / `deploy_ml_guest.py`: install through the Proxmox guest agent with backups, candidate tests, event preservation, and application rollback. See [ML deployment](../docs/ml-deployment.md).
 
 ## Domain dataset
 

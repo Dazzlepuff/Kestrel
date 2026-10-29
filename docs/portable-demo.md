@@ -135,9 +135,9 @@ shutdown/restart test should follow confirmation before traveling.
 ## Offline use, Wi-Fi uplinks, and limits
 
 Cached Docker images, volumes, and the web assets live on the ThinkPad; startup
-does not pull Git or rebuild images. The laptop's actual classifier database,
-model, and inference dependencies still need to be transferred and tested on
-the VM separately. Until then, lookup misses remain Unknown. Stored analytics
+does not pull Git or rebuild images. The [CPU classifier deployment guide](ml-deployment.md)
+documents the transferred lookup data/model and its offline ThinkPad installer.
+Until that installer passes on the VM, lookup misses there remain Unknown. Stored analytics
 and local DNS probes work offline; ordinary browsing needs an Internet uplink.
 
 For a Wi-Fi-only venue, use an external Wi-Fi-to-Ethernet client/travel adapter

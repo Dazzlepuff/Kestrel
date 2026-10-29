@@ -1,5 +1,8 @@
 # Models
 
+For the transferred model's runtime integration, validation, and private offline
+ThinkPad installer, see [CPU ML deployment](../docs/ml-deployment.md).
+
 Document model versions, training inputs, features, evaluation results, and
 reproduction steps here. Generated serialized models are ignored by Git;
 decide how to distribute them when the first model is ready.

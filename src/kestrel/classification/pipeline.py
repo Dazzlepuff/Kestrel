@@ -41,7 +41,7 @@ class DomainClassificationPipeline:
             if self.bundle is None:
                 return
             try:
-                from notebooks.domain_ml import load_bundle, predict_domain
+                from .model import load_bundle, predict_domain
 
                 model, metadata = load_bundle(self.bundle)
                 if not set(metadata['class_ids']).issubset(self.categories):

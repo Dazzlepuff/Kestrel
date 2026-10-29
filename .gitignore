@@ -42,5 +42,8 @@ data/processed/
 .ipynb_checkpoints/
 models/experiments/
 backups/
+classifier-assets/
+/.ml-deploy/
+/.ml-deploy.lock
 *.pt
 *.pth

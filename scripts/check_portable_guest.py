@@ -34,6 +34,9 @@ for path in ['/', '/api/recent-classifications']:
     with urlopen(Request('http://127.0.0.1:8000'+path,headers={'Authorization':auth}),timeout=4) as result:
         assert result.status==200
 print(json.dumps({'local_dns': 'ok','fresh_syslog_ingestion': 'ok','database': 'ok','authenticated_dashboard': 'ok','stored_events':total}))
+if os.environ.get('KESTREL_MODEL_BUNDLE'):
+    from scripts.check_classifier_assets import check
+    print(json.dumps({'classifier': check('/state/kestrel.sqlite3', verify_integrity=False)}))
 '''
 
 

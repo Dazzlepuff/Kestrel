@@ -24,3 +24,15 @@ jobs:
           curl --fail http://127.0.0.1:3000/healthz
       - if: always()
         run: docker compose logs --tail=50
+  cpu-inference:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-runtime.txt
+      - name: Install CPU inference dependencies
+        run: pip install -r requirements-ml-runtime.txt --index-url https://download.pytorch.org/whl/cpu
+      - name: Runtime and inference regression tests
+        run: python scripts/test_runtime.py

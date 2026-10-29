@@ -1,0 +1,14 @@
+# Opt in with COMPOSE_FILE=compose.yaml:compose.ml.yaml in the private .env.
+services:
+  web:
+    environment:
+      KESTREL_MODEL_BUNDLE: /models/selected
+      KESTREL_TORCH_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+    mem_limit: 768m
+    volumes:
+      - type: bind
+        source: ${KESTREL_CLASSIFIER_ASSETS:?Set the installed classifier asset directory}/selected
+        target: /models/selected
+        read_only: true

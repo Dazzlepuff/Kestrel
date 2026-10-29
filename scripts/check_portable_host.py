@@ -11,7 +11,7 @@ def main():
     for guest in ['200','201']:
         subprocess.run(['qm','status',guest],check=True)
     subprocess.run(['curl','--fail','--silent','--max-time','5','http://127.0.0.1:13000/healthz'],check=True)
-    result=subprocess.run(['qm','guest','exec','201','--timeout','25','--',
+    result=subprocess.run(['qm','guest','exec','201','--timeout','120','--',
         '/usr/bin/python3','/opt/kestrel/scripts/check_portable_guest.py'],stdout=subprocess.PIPE,check=True)
     status=json.loads(result.stdout)
     print(status.get('out-data',''),end='',flush=True)

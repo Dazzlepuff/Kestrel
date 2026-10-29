@@ -232,11 +232,12 @@ docker compose exec web rm /tmp/domains.csv
 
 The import remains in the database volume across image updates. Without data
 and a model, every eligible lookup miss is truthfully Unknown. Do not present
-the synthetic test categories as a real classifier dataset. ML bundles and their
-training dependencies are intentionally excluded from this small deployment;
-use the existing notebook workflow on another machine, then build a separately
-tested runtime image with those dependencies and a read-only model mount if
-capacity permits. A missing model never prevents DNS event storage.
+the synthetic test categories as a real classifier dataset. The default image
+supports lookup-only operation. The optional [CPU ML deployment](ml-deployment.md)
+uses the transferred weights, an inference-only dependency set, and a read-only
+model mount. Its offline installer preserves existing event history and validates
+the candidate inside the VM before activation. A missing model never prevents
+DNS event storage.
 
 ## Verification and isolation gates
 

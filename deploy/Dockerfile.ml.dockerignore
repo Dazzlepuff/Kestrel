@@ -1,0 +1,14 @@
+**
+!src/
+!src/**
+!scripts/
+!scripts/**
+!requirements-ml-runtime.txt
+!wheelhouse/
+!wheelhouse/**
+!data/
+!data/domains/
+!data/domains/taxonomy.json
+!data/demo-websites.txt
+**/__pycache__
+**/*.pyc
