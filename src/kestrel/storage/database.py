@@ -10,8 +10,9 @@ def connect(database="instance/kestrel.sqlite3"):
     path = Path(database)
     path.parent.mkdir(parents=True, exist_ok=True)
 
-    connection = sqlite3.connect(path)
+    connection = sqlite3.connect(path, timeout=30)
     connection.row_factory = sqlite3.Row
+    connection.execute('PRAGMA foreign_keys=ON')
     return connection
 
 
@@ -19,6 +20,7 @@ def initialize_database(database="instance/kestrel.sqlite3"):
     """Create the Kestrel database tables if they do not already exist."""
 
     with closing(connect(database)) as db, db:
+        db.execute('PRAGMA journal_mode=WAL')
 
         # DNS events collected from the network.
         # Kept compatible with the existing Flask ingestion code.
@@ -32,6 +34,18 @@ def initialize_database(database="instance/kestrel.sqlite3"):
             )
             """
         )
+
+        # Additive migration: existing event databases need no rebuild.
+        db.execute('''CREATE TABLE IF NOT EXISTS dns_event_metadata (
+            event_id TEXT PRIMARY KEY REFERENCES dns_events(event_id) ON DELETE CASCADE,
+            source TEXT NOT NULL,
+            query_type TEXT,
+            query_class TEXT,
+            received_at REAL,
+            sender_ip TEXT,
+            timestamp_source TEXT,
+            raw_message TEXT
+        )''')
 
         # Classification results produced by the classifier/ML pipeline.
         db.execute(

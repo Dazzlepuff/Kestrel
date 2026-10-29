@@ -1,0 +1,12 @@
+{"line":"<30>Oct 20 14:30:00 pfsense unbound[1234]: [1234:0] info: 10.10.10.101 Example.COM. A IN","domain":"example.com","client":"10.10.10.101","qtype":"A"}
+{"line":"<30>Oct 20 14:30:00 pfsense unbound[1234]: [1234:1] info: query: 2001:db8::2 example.org. AAAA IN","domain":"example.org","client":"2001:db8::2","qtype":"AAAA"}
+{"line":"<134>1 2026-10-20T19:30:00.125Z pfsense unbound 1234 - - [1234:0] info: 10.10.10.102 _dns.resolver.arpa. HTTPS IN","domain":"_dns.resolver.arpa","client":"10.10.10.102","qtype":"HTTPS"}
+{"line":"<134>1 2026-10-20T14:30:00-05:00 pfsense unbound 1234 - [origin ip=\"10.10.10.1\"] [1234:0] info: query: 10.10.10.103 example.net. TYPE65 IN","domain":"example.net","client":"10.10.10.103","qtype":"TYPE65"}
+{"line":"[1792524600] unbound[1234:0] info: 10.10.10.101 example.com. A IN","domain":"example.com","client":"10.10.10.101","qtype":"A"}
+{"line":"<30>Oct 20 14:30:00 pfsense unbound[1234]: [1234:0] info: start of service (unbound 1.24.0).","domain":null}
+{"line":"<30>Oct 20 14:30:00 pfsense unbound[1234]: [1234:0] info: 10.10.10.101 example.com. A IN NOERROR 0.01 0 128","domain":null}
+{"line":"<30>Oct 20 14:30:00 pfsense dnsmasq[1234]: info: 10.10.10.101 example.com. A IN","domain":null}
+{"line":"<30>Oct 20 14:30:00 pfsense unbound[1234]: info: 999.999.1.1 example.com. A IN","domain":null}
+{"line":"garbage","domain":null}
+{"line":"<30>Oct 20 14:30:00 unbound[1234]: [1234:1] query: 192.0.2.10 example.com. A IN","domain":"example.com","client":"192.0.2.10","qtype":"A"}
+{"line":"<30>Oct 20 19:30:00 unbound[1234]: [1234:0] reply: 192.0.2.10 example.com. A IN NOERROR 0.01 0 128","domain":null}

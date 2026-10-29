@@ -1,0 +1,53 @@
+name: kestrel
+x-common: &common
+  image: kestrel:${KESTREL_IMAGE_TAG:-local}
+  build: .
+  restart: unless-stopped
+  read_only: true
+  tmpfs:
+    - /tmp:size=32m,mode=1777
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  logging:
+    driver: json-file
+    options: {max-size: 10m, max-file: "3"}
+services:
+  web:
+    <<: *common
+    environment:
+      KESTREL_DB: /state/kestrel.sqlite3
+      KESTREL_INGEST_TOKEN: ${KESTREL_INGEST_TOKEN:?Run scripts/configure_deployment.py}
+      KESTREL_DASHBOARD_USER: ${KESTREL_DASHBOARD_USER:?Set dashboard username}
+      KESTREL_DASHBOARD_PASSWORD: ${KESTREL_DASHBOARD_PASSWORD:?Set dashboard password}
+      KESTREL_DATASET_VERSION: ${KESTREL_DATASET_VERSION:-domains-v1}
+    ports:
+      - "${KESTREL_DASHBOARD_BIND:-127.0.0.1}:3000:8000"
+    volumes:
+      - database:/state
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+  collector:
+    <<: *common
+    command: [python, -m, src.kestrel.collection.collector]
+    stop_grace_period: 40s
+    environment:
+      KESTREL_API_URL: http://web:8000/api/events
+      KESTREL_INGEST_TOKEN: ${KESTREL_INGEST_TOKEN:?Run scripts/configure_deployment.py}
+      KESTREL_SPOOL: /state/collector.sqlite3
+      KESTREL_SYSLOG_SENDERS: ${KESTREL_SYSLOG_SENDERS:-10.10.10.1}
+      KESTREL_SYSLOG_TIMEZONE: ${KESTREL_SYSLOG_TIMEZONE:-UTC}
+      KESTREL_QUEUE_LIMIT: ${KESTREL_QUEUE_LIMIT:-100000}
+      KESTREL_KEEP_RAW: ${KESTREL_KEEP_RAW:-false}
+    ports:
+      - "${KESTREL_COLLECTOR_BIND:-127.0.0.1}:5514:5514/udp"
+    volumes:
+      - spool:/state
+    depends_on:
+      web: {condition: service_healthy}
+volumes:
+  database:
+  spool:

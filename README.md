@@ -9,8 +9,20 @@ web dashboard.
 
 ## Project status
 
-Planning and frontend prototypes. The vision board and standalone dashboard
-are available as HTML/CSS/JavaScript previews with illustrative data.
+Flask/SQLite ingestion, database-first classification, and live DNS analytics
+are implemented. The vision board and standalone design dashboard remain
+illustrative previews; the server's live page displays stored telemetry.
+
+## Proxmox and pfSense deployment
+
+See the [deployment guide](docs/deployment.md) for the repository audit,
+Docker Compose setup, authenticated dashboard, pfSense Unbound syslog collector,
+retention, backup, and lab validation. SQLite is retained from the existing
+application; PostgreSQL is not required. No generated domain dataset or trained
+model is included, so import your dataset to enable lookup classifications.
+
+The [lab validation record](docs/deployment-validation.md) records live ingestion,
+authenticated dashboard access, recovery checks, and remaining telemetry limits.
 
 ## Minimal live pipeline
 
@@ -27,8 +39,8 @@ still require a configured gateway and sensor.
 Open either file in a browser. See the [frontend guide](src/kestrel/web/README.md)
 for local server instructions and implementation details.
 
-The planned stack is Python, Flask, SQLite, scikit-learn, and HTML/CSS/JavaScript.
-Packet capture and charting libraries are still to be selected.
+The runtime stack is Python, Flask, SQLite, and HTML/CSS/JavaScript, with an
+optional PyTorch classifier. pfSense supplies DNS logs without packet capture.
 
 ## Domain category data
 
@@ -47,8 +59,8 @@ compares character-based domain classifiers, with grouped data splits,
 validation metrics, abstention analysis, and model export. See the
 [notebook setup guide](notebooks/README.md) for dependencies and dataset setup.
 Real training requires the generated domain CSV, which is not included in Git.
-The notebook trains the ML fallback; runtime DB-first classification is still
-pending.
+The notebook trains the optional ML fallback used by runtime DB-first
+classification when a compatible model bundle and dependencies are available.
 
 ## Repository layout
 

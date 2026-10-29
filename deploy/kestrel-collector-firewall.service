@@ -1,0 +1,13 @@
+[Unit]
+Description=Restrict Kestrel published collector port to pfSense
+After=docker.service
+Requires=docker.service
+PartOf=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=true
+ExecStart=/bin/sh /opt/kestrel/scripts/restrict_collector.sh
+
+[Install]
+WantedBy=multi-user.target

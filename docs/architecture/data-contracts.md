@@ -70,3 +70,13 @@ Use separate endpoints for time series, top domains, client details, and alerts,
 - **Classifier owner:** produce classification results. **Database/analytics owner:** store events/results and provide API summaries. **Frontend owner:** display those API responses.
 
 Examples are illustrative contracts, not existing endpoint implementations or measured predictions.
+
+## pfSense/Unbound extension
+
+The UDP collector converts validated query records to the same ingestion shape
+as Zeek: `ts`, `uid`, `id.orig_h`, `query`. Optional fields `source`, `qtype_name`,
+`qclass_name`, `received_at`, `sender_ip`, `timestamp_source`, and `raw_message`
+are stored in the additive `dns_event_metadata` table. Existing event response
+fields and analytics contracts remain unchanged. Raw messages default to null.
+Collector UIDs identify each receipt and persist across delivery retries; they
+do not deduplicate retransmitted UDP packets. See [deployment](../deployment.md).

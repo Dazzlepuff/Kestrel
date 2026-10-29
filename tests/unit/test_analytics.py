@@ -1,4 +1,5 @@
 import sqlite3
+from contextlib import closing
 import tempfile
 import unittest
 from pathlib import Path
@@ -20,7 +21,7 @@ class TestAnalytics(unittest.TestCase):
         self.database = str(Path(self.temp_dir.name) / "test.sqlite3")
         initialize_database(self.database)
 
-        with sqlite3.connect(self.database) as db:
+        with closing(sqlite3.connect(self.database)) as db, db:
             db.execute(
                 """
                 INSERT INTO dns_events
@@ -68,7 +69,7 @@ class TestAnalytics(unittest.TestCase):
         self.assertEqual(counts["gaming"], 1)
 
     def test_category_counts_excludes_uncompleted_classifications(self):
-        with sqlite3.connect(self.database) as db:
+        with closing(sqlite3.connect(self.database)) as db, db:
             db.execute(
                 """
                 INSERT INTO dns_events

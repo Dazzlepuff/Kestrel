@@ -3,6 +3,21 @@
 Place repeatable setup, dataset preparation, training, and demo helpers here.
 Document each script's inputs, outputs, prerequisites, and invocation.
 
+## Deployment helpers
+
+See [deployment](../docs/deployment.md) and the [lab validation record](../docs/deployment-validation.md).
+
+- `configure_deployment.py`: create random local `.env` credentials without overwriting an existing file.
+- `deploy.sh`: validate Compose, build the shared image once, start services, and wait for web health.
+- `maintain.py`: consistent SQLite backup and explicit event/classification/metadata pruning.
+- `test_runtime.py`: run the 34 runtime/data regression tests without ML training packages.
+- `proxmox_create_vm.sh`: create a collision-checked new Ubuntu VM using a verified cloud image.
+- `restrict_collector.sh`: restrict the deployed Docker collector port to pfSense using DOCKER-USER.
+- `setup_vm_operations.sh`: install the retention timer, collector firewall, and optional dashboard relay.
+- `setup_dashboard_relay.sh`: provision only the dedicated Proxmox relay account from the VM's public key.
+- `restrict_relay_ssh.sh`: validate and apply dedicated-account forwarding limits while checking that administrator SSH settings stay identical.
+- `configure_lab_startup.sh`: set startup ordering for verified lab VMs 200 and 201; no guest restart.
+
 ## Domain dataset
 
 See [dataset documentation](../data/domains/README.md) and the

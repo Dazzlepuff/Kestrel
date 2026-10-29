@@ -1,14 +1,18 @@
 """Forward newline-delimited Zeek DNS JSON from a file or stdin."""
 import argparse
 import json
+import os
 import sys
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 
 def send_event(event, endpoint):
+    headers = {'Content-Type': 'application/json'}
+    if os.environ.get('KESTREL_INGEST_TOKEN'):
+        headers['Authorization'] = 'Bearer ' + os.environ['KESTREL_INGEST_TOKEN']
     request = Request(endpoint, data=json.dumps(event).encode(),
-                      headers={'Content-Type': 'application/json'}, method='POST')
+                      headers=headers, method='POST')
     with urlopen(request, timeout=10) as response:
         return json.load(response)
 

@@ -1,0 +1,10 @@
+[Unit]
+Description=Prune Kestrel DNS data older than seven days
+After=docker.service
+Requires=docker.service
+ConditionPathExists=/opt/kestrel/.env
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/kestrel
+ExecStart=/usr/bin/docker compose exec -T web python -m scripts.maintain prune --days 7

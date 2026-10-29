@@ -12,11 +12,27 @@
     <section class="dashboard-main">
       <header class="dashboard-heading"><h1>Kestrel · DNS activity</h1></header>
       <p id="status" role="status">Connecting…</p>
+      <p>Observed DNS queries only. Counts do not measure visits, bandwidth, or time spent.
+        Client IPs may represent a router when downstream NAT or DNS forwarding is enabled.</p>
+      <article class="card">
+        <h2>Last 24 hours</h2>
+        <p><span id="window-total">0</span> DNS queries · <span id="clients-total">0</span> client IPs</p>
+        <h3>Categories</h3>
+        <table><thead><tr><th>Category</th><th>Queries</th><th>Share of all queries</th></tr></thead><tbody id="categories"></tbody></table>
+        <h3>Top domains</h3>
+        <table><thead><tr><th>Domain</th><th>Queries</th></tr></thead><tbody id="domains"></tbody></table>
+        <h3>Client IP activity</h3>
+        <table><thead><tr><th>Client IP</th><th>Queries</th></tr></thead><tbody id="clients"></tbody></table>
+        <h3>Hourly query counts</h3>
+        <table><thead><tr><th>Hour</th><th>Queries</th></tr></thead><tbody id="hours"></tbody></table>
+        <h3>Activity indicators</h3>
+        <p id="alerts">Waiting for activity indicators.</p>
+      </article>
       <article class="card">
         <h2><span id="total">0</span> stored DNS records</h2>
         <p>Latest 100 records · All time · Refreshes every 3 seconds</p>
         <table>
-          <thead><tr><th>Time</th><th>Device IP</th><th>Domain</th></tr></thead>
+          <thead><tr><th>Time</th><th>Client IP</th><th>Domain</th></tr></thead>
           <tbody id="events"></tbody>
         </table>
       </article>

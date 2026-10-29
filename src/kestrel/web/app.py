@@ -6,13 +6,14 @@ import ipaddress
 import json
 import math
 import os
+import hmac
 import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
 
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, render_template, request, Response
 
-from src.kestrel.storage.database import initialize_database
+from src.kestrel.storage.database import initialize_database, connect as open_database
 from src.kestrel.classification.pipeline import DomainClassificationPipeline
 from src.kestrel.analytics.queries import (
     get_category_counts,
@@ -34,11 +35,39 @@ def create_app(database=None):
 
     initialize_database(str(path))
     classifier = DomainClassificationPipeline()
+    token = os.environ.get('KESTREL_INGEST_TOKEN', '')
+    username = os.environ.get('KESTREL_DASHBOARD_USER', '')
+    password = os.environ.get('KESTREL_DASHBOARD_PASSWORD', '')
+    if bool(username) != bool(password):
+        raise ValueError('Set both dashboard username and password')
+
+    @app.before_request
+    def authenticate():
+        if request.path == '/healthz':
+            return None
+        if request.path == '/api/events' and request.method == 'POST':
+            if token and not hmac.compare_digest(
+                request.headers.get('Authorization', ''), f'Bearer {token}'
+            ):
+                return jsonify(error='Invalid ingestion token'), 401
+        elif username:
+            auth = request.authorization
+            if (not auth or auth.type != 'basic'
+                    or not hmac.compare_digest((auth.username or '').encode(), username.encode())
+                    or not hmac.compare_digest((auth.password or '').encode(), password.encode())):
+                return Response('Authentication required', 401,
+                                {'WWW-Authenticate': 'Basic realm="Kestrel"'})
+
+    @app.after_request
+    def privacy_headers(response):
+        response.headers['Cache-Control'] = 'no-store'
+        response.headers['X-Content-Type-Options'] = 'nosniff'
+        response.headers['X-Frame-Options'] = 'DENY'
+        return response
 
     @contextmanager
     def connect():
-        connection = sqlite3.connect(path)
-        connection.row_factory = sqlite3.Row
+        connection = open_database(path)
         try:
             with connection:
                 yield connection
@@ -48,6 +77,15 @@ def create_app(database=None):
     @app.get("/")
     def dashboard():
         return render_template("live.html")
+
+    @app.get('/healthz')
+    def health():
+        try:
+            with connect() as db:
+                db.execute('SELECT event_id FROM dns_events LIMIT 1').fetchone()
+            return jsonify(status='ok')
+        except sqlite3.Error:
+            return jsonify(status='unavailable'), 503
 
     @app.post("/api/events")
     def ingest():
@@ -88,7 +126,31 @@ def create_app(database=None):
             if not isinstance(uid, str) or not 1 <= len(uid) <= 128:
                 raise ValueError("uid must be a nonempty Zeek connection ID")
 
-        except (KeyError, ValueError, TypeError) as error:
+            metadata = {
+                'source': event.get('source', 'zeek'),
+                'query_type': event.get('qtype_name'),
+                'query_class': event.get('qclass_name'),
+                'received_at': event.get('received_at'),
+                'sender_ip': event.get('sender_ip'),
+                'timestamp_source': event.get('timestamp_source'),
+                'raw_message': event.get('raw_message'),
+            }
+            for key, limit in [('source', 64), ('query_type', 32), ('query_class', 32),
+                               ('timestamp_source', 32), ('raw_message', 16384)]:
+                value = metadata[key]
+                if value is not None and (not isinstance(value, str) or len(value) > limit):
+                    raise ValueError(f'Invalid {key}')
+            if not metadata['source']:
+                raise ValueError('source must be nonempty')
+            if metadata['sender_ip'] is not None:
+                metadata['sender_ip'] = str(ipaddress.ip_address(metadata['sender_ip']))
+            received = metadata['received_at']
+            if received is not None and (isinstance(received, bool)
+                    or not isinstance(received, (int, float))
+                    or not math.isfinite(received) or not 0 <= received <= 253402300799):
+                raise ValueError('Invalid received_at')
+
+        except (KeyError, ValueError, TypeError, OverflowError) as error:
             return jsonify(error=str(error)), 400
 
         # Identical replays are safe; distinct DNS events remain distinct.
@@ -108,6 +170,11 @@ def create_app(database=None):
                 (event_id, timestamp, client_ip, domain),
             )
             inserted = result.rowcount == 1
+            if inserted:
+                db.execute('''INSERT INTO dns_event_metadata
+                    (event_id, source, query_type, query_class, received_at,
+                     sender_ip, timestamp_source, raw_message)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)''', (event_id, *metadata.values()))
             classifier.classify_and_store(db, event_id, domain)
 
         return jsonify(stored=inserted, event_id=event_id), (

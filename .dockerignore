@@ -1,0 +1,12 @@
+*
+!Dockerfile
+!requirements-runtime.txt
+!src/
+!src/**
+!data/
+!data/domains/
+!data/domains/taxonomy.json
+!scripts/
+!scripts/**
+**/__pycache__
+**/*.pyc

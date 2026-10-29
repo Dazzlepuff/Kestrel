@@ -1,0 +1,21 @@
+name: Deployment pipeline
+on: [push, pull_request]
+jobs:
+  runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-runtime.txt
+      - name: Runtime regression tests
+        run: |
+          python scripts/test_runtime.py
+      - name: Build and start Compose
+        run: |
+          python scripts/configure_deployment.py
+          sh scripts/deploy.sh
+          curl --fail http://127.0.0.1:3000/healthz
+      - if: always()
+        run: docker compose logs --tail=50
