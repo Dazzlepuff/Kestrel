@@ -1,25 +1,25 @@
-# Frontend previews
+# Dashboard and vision board
 
-Two browser-ready versions of the original vision board:
+The frontend uses plain HTML, CSS, and JavaScript:
 
 - `templates/vision-board.html`: the complete six-section board, recreated as
   HTML/CSS with inline SVG icons and charts at the original 1536 × 1024 size.
-- `templates/dashboard.html`: the dashboard on its own, with a responsive layout,
-  sample navigation dialogs, and an activity details dialog.
+- `templates/dashboard.html`: the live responsive dashboard served at `/` and
+  `/dashboard`, with API-backed charts, domains, alerts, and recent classifications.
 
-Open either HTML file directly in a browser. No installation or build is needed.
-Alternatively, from the repository root:
+Run the Flask application or the Docker deployment to use the live dashboard.
+From the repository root, after installing the runtime requirements:
 
 ```powershell
-python -m http.server 8000 --directory src/kestrel/web
+python -m src.kestrel.web.app
 ```
 
-Then visit `http://localhost:8000/templates/vision-board.html` or
-`http://localhost:8000/templates/dashboard.html`.
+Then visit `http://127.0.0.1:5000`. The dashboard polls the Flask APIs every
+three seconds. Static file serving alone cannot provide those API responses.
 
 Both pages share `static/css/kestrel.css` and `static/js/kestrel.js`. The frontend
-uses the proposal's plain HTML, CSS, and JavaScript stack; Flask integration is
-still pending. All values are illustrative, with no live capture or API calls.
+uses Flask for stored telemetry and classification results. Only the vision
+board is an illustrative preview, which can be opened directly as an HTML file.
 
 The full board retains a fixed poster size to preserve its composition. Use
 browser zoom to fit it on smaller displays, or print to PDF with background

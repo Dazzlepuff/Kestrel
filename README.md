@@ -10,8 +10,9 @@ web dashboard.
 ## Project status
 
 Flask/SQLite ingestion, database-first classification, and live DNS analytics
-are implemented. The vision board and standalone design dashboard remain
-illustrative previews; the server's live page displays stored telemetry.
+are implemented. Suzuko's dashboard at `/` and `/dashboard` displays stored
+telemetry, recent classifications, and automatically refreshed charts. The
+vision board remains an illustrative project preview.
 
 ## Proxmox and pfSense deployment
 
@@ -31,12 +32,13 @@ Run **Zeek DNS JSON → Python sender → Flask → SQLite → dashboard** using
 This path displays received DNS records; guest login and live network capture
 still require a configured gateway and sensor.
 
-## Frontend previews
+## Dashboard and frontend preview
 
 - [Full vision board](src/kestrel/web/templates/vision-board.html)
 - [Dashboard only](src/kestrel/web/templates/dashboard.html)
 
-Open either file in a browser. See the [frontend guide](src/kestrel/web/README.md)
+Open the vision board directly for the project preview. Run Flask or Docker
+Compose for the live dashboard. See the [frontend guide](src/kestrel/web/README.md)
 for local server instructions and implementation details.
 
 The runtime stack is Python, Flask, SQLite, and HTML/CSS/JavaScript, with an

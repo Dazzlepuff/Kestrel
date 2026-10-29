@@ -4,6 +4,7 @@
 !src/
 !src/**
 !data/
+!data/demo-websites.txt
 !data/domains/
 !data/domains/taxonomy.json
 !scripts/

@@ -1,5 +1,9 @@
 # Testing
 
+For a complete local test and an interactive website classification demo, see
+[Pipeline verification and demo](../docs/pipeline-demo.md). It includes the
+unit/integration suites, a real-model acceptance check, and an Edge browser test.
+
 - `unit/`: isolated collection parsing, classification, and analytics checks.
 - `integration/`: component interactions, SQLite persistence, and Flask routes.
 - `fixtures/`: small synthetic inputs shared by tests.

@@ -8,6 +8,7 @@ RUN pip install --no-cache-dir -r requirements-runtime.txt \
     && mkdir /state && chown kestrel:kestrel /state
 COPY src ./src
 COPY data/domains/taxonomy.json ./data/domains/taxonomy.json
+COPY data/demo-websites.txt ./data/demo-websites.txt
 COPY scripts ./scripts
 USER kestrel
 EXPOSE 8000 5514/udp

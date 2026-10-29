@@ -38,7 +38,7 @@ class SyslogPipelineTest(unittest.TestCase):
 
     def test_authentication_separation(self):
         self.assertEqual(self.client.get('/healthz').status_code, 200)
-        for route in ['/', '/api/events', '/static/js/live.js']:
+        for route in ['/', '/dashboard', '/api/events', '/api/recent-classifications', '/static/js/kestrel.js']:
             self.assertEqual(self.client.get(route).status_code, 401)
             self.assertEqual(self.client.get(route, headers=self.bearer).status_code, 401)
             with self.client.get(route, headers=self.basic) as response:
@@ -46,6 +46,14 @@ class SyslogPipelineTest(unittest.TestCase):
         event = parse_unbound(self.line)
         self.assertEqual(self.client.post('/api/events', json=event, headers=self.basic).status_code, 401)
         self.assertEqual(self.client.post('/api/events', json=event, headers=self.bearer).status_code, 201)
+        for headers in [{}, self.bearer]:
+            self.assertEqual(self.client.post('/api/test-domain', json={'website': 'example.org'},
+                                             headers=headers).status_code, 401)
+        response = self.client.post('/api/test-domain', json={'website': 'example.org'}, headers=self.basic)
+        self.assertEqual(response.status_code, 201)
+        with closing(sqlite3.connect(self.database)) as db:
+            self.assertEqual(db.execute('SELECT source FROM dns_event_metadata WHERE event_id = ?',
+                                        (response.json['event_id'],)).fetchone()[0], 'manual-test')
 
     def test_udp_queue_http_classification_and_restart(self):
         with closing(sqlite3.connect(self.database)) as db, db:

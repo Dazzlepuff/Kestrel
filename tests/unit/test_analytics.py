@@ -2,6 +2,7 @@ import sqlite3
 from contextlib import closing
 import tempfile
 import unittest
+from contextlib import closing
 from pathlib import Path
 
 from src.kestrel.storage.database import initialize_database

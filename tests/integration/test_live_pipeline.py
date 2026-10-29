@@ -31,7 +31,7 @@ class LivePipelineTest(unittest.TestCase):
                     data = json.load(response)
                 self.assertEqual(data['total'], 1)
                 self.assertEqual(data['events'][0]['domain'], 'example.com')
-                for route, expected in [('/', b'Kestrel'), ('/static/js/live.js', b'/api/events')]:
+                for route, expected in [('/', b'Kestrel'), ('/static/js/kestrel.js', b'/api/summary')]:
                     with urlopen(base + route, timeout=5) as response:
                         self.assertIn(expected, response.read())
             finally:
@@ -53,16 +53,16 @@ class LivePipelineTest(unittest.TestCase):
             self.assertEqual(data['total'], 1)
             self.assertEqual(data['events'][0]['domain'], 'example.com')
             self.assertEqual(data['events'][0]['client_ip'], '192.0.2.10')
-            self.assertIn(b'js/live.js', restarted.get('/').data)
+            self.assertIn(b'js/kestrel.js', restarted.get('/').data)
             for bad in [{}, dict(event, ts=True), dict(event, query=''),
                         dict(event, **{'id.orig_h': 'bad-ip'})]:
                 self.assertEqual(client.post('/api/events', json=bad).status_code, 400)
             self.assertEqual(client.get('/api/events').json['total'], 1)
 
-        def test_analytics_api_endpoints(self):
-            with tempfile.TemporaryDirectory() as folder:
-                path = Path(folder) / 'analytics.sqlite3'
-                client = create_app(path).test_client()
+    def test_analytics_api_endpoints(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'analytics.sqlite3'
+            client = create_app(path).test_client()
 
             event = {
                 'ts': 1790010000.0,

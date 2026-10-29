@@ -13,7 +13,8 @@ def send_event(event, endpoint):
         headers['Authorization'] = 'Bearer ' + os.environ['KESTREL_INGEST_TOKEN']
     request = Request(endpoint, data=json.dumps(event).encode(),
                       headers=headers, method='POST')
-    with urlopen(request, timeout=10) as response:
+    # The first lookup miss may need to load the local ML bundle.
+    with urlopen(request, timeout=60) as response:
         return json.load(response)
 
 

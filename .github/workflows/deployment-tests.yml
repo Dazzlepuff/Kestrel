@@ -9,6 +9,11 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r requirements-runtime.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Dashboard regression tests
+        run: node --test tests/dashboard-chart.test.mjs
       - name: Runtime regression tests
         run: |
           python scripts/test_runtime.py

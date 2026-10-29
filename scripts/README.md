@@ -10,7 +10,7 @@ See [deployment](../docs/deployment.md) and the [lab validation record](../docs/
 - `configure_deployment.py`: create random local `.env` credentials without overwriting an existing file.
 - `deploy.sh`: validate Compose, build the shared image once, start services, and wait for web health.
 - `maintain.py`: consistent SQLite backup and explicit event/classification/metadata pruning.
-- `test_runtime.py`: run the 34 runtime/data regression tests without ML training packages.
+- `test_runtime.py`: run runtime/data and dashboard API regressions without ML training packages.
 - `proxmox_create_vm.sh`: create a collision-checked new Ubuntu VM using a verified cloud image.
 - `restrict_collector.sh`: restrict the deployed Docker collector port to pfSense using DOCKER-USER.
 - `setup_vm_operations.sh`: install the retention timer, collector firewall, and optional dashboard relay.

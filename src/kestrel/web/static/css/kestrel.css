@@ -1036,6 +1036,144 @@ the standalone dashboard adapts to the viewport. */
   .standalone .donut:before {
     inset:19px  }
 }
+/* Match the live dashboard markup while preserving the poster preview. */
+[data-page="dashboard"] .nav-item:disabled,
+[data-page="dashboard"] .nav-item:disabled:hover {
+  color:#9ba9b7;
+  background:transparent;
+  opacity:.65;
+  cursor:not-allowed;
+}
+[data-page="dashboard"] .dashboard-heading {
+  height:auto;
+  min-height:100px;
+  padding:20px 0;
+  gap:20px;
+  flex-wrap:wrap;
+}
+[data-page="dashboard"] .dashboard-heading h1 {
+  font-size:clamp(24px, 2.5vw, 32px);
+  line-height:1.2;
+  margin:6px 0;
+}
+[data-page="dashboard"] .eyebrow {
+  font-size:11px;
+  letter-spacing:1.5px;
+}
+[data-page="dashboard"] .heading-actions {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+}
+[data-page="dashboard"] .heading-actions select,
+[data-page="dashboard"] .refresh-button {
+  font:inherit;
+  border:1px solid var(--line);
+  border-radius:6px;
+  background:white;
+  padding:9px;
+  color:var(--navy);
+}
+[data-page="dashboard"] .metric {
+  flex-direction:column;
+  gap:10px;
+}
+[data-page="dashboard"] .metric-label {
+  font-size:13px;
+  font-weight:bold;
+}
+[data-page="dashboard"] .metric-value {
+  font-size:32px;
+  font-weight:bold;
+}
+[data-page="dashboard"] .metric-category {
+  font-size:22px;
+}
+[data-page="dashboard"] .metric-note {
+  font-size:12px;
+  color:#476681;
+}
+[data-page="dashboard"] .card-heading {
+  margin-bottom:18px;
+}
+[data-page="dashboard"] .card h2 {
+  font-size:20px;
+  line-height:1.3;
+}
+[data-page="dashboard"] .card-heading p {
+  margin-top:6px;
+}
+[data-page="dashboard"] .donut-center {
+  position:relative;
+  text-align:center;
+  display:grid;
+  gap:4px;
+  font-size:11px;
+}
+[data-page="dashboard"] .legend-item {
+  display:grid;
+  grid-template-columns:9px 1fr auto auto;
+  align-items:center;
+  gap:8px;
+  margin:12px 0;
+}
+[data-page="dashboard"] .legend-dot {
+  width:9px;
+  height:9px;
+  border-radius:50%;
+}
+[data-page="dashboard"] .activity-card {
+  display:block;
+}
+[data-page="dashboard"] .text-button {
+  color:#075abb;
+  background:transparent;
+  padding:8px 0;
+  text-align:left;
+}
+[data-page="dashboard"] .dashboard-footer {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px 24px;
+  font-size:12px;
+  line-height:1.5;
+}
+@media(max-width:760px) {
+  [data-page="dashboard"] .sidebar {
+    flex-shrink:0;
+  }
+  [data-page="dashboard"] .category-chart {
+    flex-wrap:wrap;
+  }
+  [data-page="dashboard"] .legend {
+    flex-basis:100%;
+    font-size:12px;
+  }
+}
+.recent-classifications {
+  margin:20px 0;
+  padding:24px;
+  min-width:0;
+}
+.recent-classifications > p {
+  margin:10px 0;
+  line-height:1.5;
+}
+.recent-table-wrap {
+  overflow-x:auto;
+}
+.recent-classifications table {
+  width:100%;
+  min-width:560px;
+  text-align:left;
+  border-collapse:collapse;
+}
+.recent-classifications th, .recent-classifications td {
+  padding:12px 8px;
+  border-bottom:1px solid var(--line);
+  overflow-wrap:anywhere;
+}
 @media print {
   @page {
     size:1536px 1024px;
