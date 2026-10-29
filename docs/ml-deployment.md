@@ -40,6 +40,21 @@ about 14.6% of its validation requests were accepted with about 88.0% accuracy
 within that accepted subset. Its test metrics are null and it is marked not
 independently reviewed. Runtime integration does not change those limitations.
 
+## ThinkPad deployment confirmation
+
+On October 29, 2026, the operator confirmed that release
+`20261029T102042Z-a73386b4` finished with
+`ML and database lookup deployment passed.` The installer checks the CPU model,
+domain lookup import, existing event/classification counts, live DNS ingestion,
+and Proxmox dashboard relay before reporting that result. The workstation
+running Codex cannot reach the private demo network, so this final result is
+operator-reported rather than independently collected from that workstation.
+
+The dashboard laptop still needs its administrator SSH tunnel running:
+`ssh -N -L 3000:127.0.0.1:13000 root@10.10.10.2`. The deployment launcher does
+not replace that tunnel. Keep its PowerShell window open while using
+`http://127.0.0.1:3000`.
+
 ## Build the offline deployment ZIP
 
 Use the isolated test environment or another Python environment with pip.
@@ -100,8 +115,8 @@ change host/router network settings or VM memory. No venue
 Internet is needed for this installation or later model inference. The existing
 dashboard SSH tunnel and URL remain the same.
 
-ThinkPad deployment is pending until the laptop runs this package and its final
-checks pass; local validation alone does not establish deployment completion.
+The operator confirmed this release passed its final ThinkPad deployment checks,
+as recorded above. Future releases need the same machine-side checks.
 
 ## Readiness and recovery
 

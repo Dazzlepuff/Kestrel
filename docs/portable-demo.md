@@ -137,8 +137,10 @@ shutdown/restart test should follow confirmation before traveling.
 Cached Docker images, volumes, and the web assets live on the ThinkPad; startup
 does not pull Git or rebuild images. The [CPU classifier deployment guide](ml-deployment.md)
 documents the transferred lookup data/model and its offline ThinkPad installer.
-Until that installer passes on the VM, lookup misses there remain Unknown. Stored analytics
-and local DNS probes work offline; ordinary browsing needs an Internet uplink.
+The operator confirmed its deployment checks passed on October 29, 2026. New
+requests use eligible exact lookup matches, then CPU ML fallback; low-confidence
+predictions remain Unknown. Stored analytics, model inference, and local DNS
+probes work offline; ordinary browsing needs an Internet uplink.
 
 For a Wi-Fi-only venue, use an external Wi-Fi-to-Ethernet client/travel adapter
 ahead of the ThinkPad WAN port. Keep the Omada providing the demo Wi-Fi. That
