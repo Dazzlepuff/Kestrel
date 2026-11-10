@@ -13,6 +13,7 @@ const API = {
 
 const state = {
   range: "24h",
+  excludeUnknown: readUnknownFilter(),
   summary: null,
   domains: [],
   traffic: [],
@@ -21,6 +22,16 @@ const state = {
   loading: true,
   error: ""
 };
+
+let dashboardRequest = 0;
+
+function readUnknownFilter() {
+  try {
+    return localStorage.getItem("kestrel.hideUnknown") === "true";
+  } catch {
+    return false;
+  }
+}
 
 const COLORS = [
   "#0876ff",
@@ -62,18 +73,19 @@ function getWindow() {
   return { start: end - duration, end };
 }
 
-function makeURL(path, window = getWindow()) {
+function makeURL(path, window = getWindow(), excludeUnknown = state.excludeUnknown) {
   const { start, end } = window;
   const params = new URLSearchParams({
     start: String(start),
     end: String(end)
   });
+  if (excludeUnknown) params.set("exclude_unknown", "true");
 
   return `${path}?${params.toString()}`;
 }
 
-async function fetchJSON(path, window) {
-  const response = await fetch(makeURL(path, window), {
+async function fetchJSON(path, window, excludeUnknown) {
+  const response = await fetch(makeURL(path, window, excludeUnknown), {
     headers: { Accept: "application/json" }
   });
 
@@ -117,10 +129,7 @@ function icon(name) {
       M12 3a15 15 0 0 0 0 18"/>`,
     alerts: `
       <path d="m12 3 10 18H2L12 3Z"/>
-      <path d="M12 9v5m0 3h.01"/>`,
-    settings: `
-      <circle cx="12" cy="12" r="3"/>
-      <path d="M19.4 15a8 8 0 0 0 0-6l1.4-1.1-1.4-2.4-1.7.6a8 8 0 0 0-1.7-1L15.7 3h-2.8l-.3 2.1a8 8 0 0 0-1.7 1l-1.7-.6-1.4 2.4L9.2 9a8 8 0 0 0 0 6l-1.4 1.1 1.4 2.4 1.7-.6a8 8 0 0 0 1.7 1l.3 2.1h2.8l.3-2.1a8 8 0 0 0 1.7-1l1.7.6 1.4-2.4L19.4 15Z"/>`
+      <path d="M12 9v5m0 3h.01"/>`
   };
 
   return `
@@ -485,10 +494,10 @@ function classificationText(result) {
 function recentMarkup() {
   return `<article class="card recent-classifications">
     <h2>Recent classifications</h2>
-    <p>Latest 20 requests across all time, including manual tests.</p>
+    <p>Latest 20 ${state.excludeUnknown ? "requests with known categories" : "requests"} across all time, including manual tests.</p>
     <div class="recent-table-wrap"><table><thead><tr><th>Domain</th><th>Client</th><th>Classification</th></tr></thead>
     <tbody>${state.recent.map(row => `<tr><td>${escapeHTML(row.domain)}</td><td>${escapeHTML(row.client_ip)}</td>
-      <td>${escapeHTML(classificationText(row))}</td></tr>`).join("") || '<tr><td colspan="3">No requests yet.</td></tr>'}</tbody></table></div>
+      <td>${escapeHTML(classificationText(row))}</td></tr>`).join("") || `<tr><td colspan="3">${state.excludeUnknown ? "No requests with known categories. Turn off Hide Unknown to show all requests." : "No requests yet."}</td></tr>`}</tbody></table></div>
   </article>`;
 }
 
@@ -535,9 +544,6 @@ function dashboardMarkup() {
               ${icon("alerts")}<span>Alerts</span>
               <span class="nav-count">${formatNumber(state.alerts.length)}</span>
             </button>
-            <button class="nav-item" disabled title="For future use" aria-label="Settings — for future use">
-              ${icon("settings")}<span>Settings</span>
-            </button>
           </nav>
 
           <div class="sidebar-footer">
@@ -557,6 +563,11 @@ function dashboardMarkup() {
             </div>
 
             <div class="heading-actions">
+              <label class="category-filter" for="hide-unknown">
+                <input id="hide-unknown" type="checkbox" ${state.excludeUnknown ? "checked" : ""}
+                  aria-describedby="category-filter-status">
+                Hide Unknown
+              </label>
               <label for="range-select">Time range</label>
               <select id="range-select" aria-label="Select time range">
                 <option value="24h" ${state.range === "24h" ? "selected" : ""}>
@@ -574,6 +585,11 @@ function dashboardMarkup() {
 
           <p id="dashboard-status" role="status" aria-live="polite">
             ${state.loading ? "Loading analytics…" : ""}
+          </p>
+          <p id="category-filter-status" class="filter-note">
+            ${state.excludeUnknown
+              ? `Unknown and unclassified requests are hidden${state.summary ? ` (${formatNumber(summary.excluded_dns_requests)} in this time range)` : ""}. Counts and percentages reflect shown requests.`
+              : "Showing all categories, including Unknown."}
           </p>
 
           ${state.error ? `
@@ -815,15 +831,6 @@ function openView(view) {
          <p>This does not guarantee that all activity is safe.</p>`);
   }
 
-  if (view === "Settings") {
-    showDialog(
-      "Dashboard Settings",
-      `<p><strong>Time range:</strong> Use the selector at the top of the dashboard.</p>
-       <p><strong>Refresh:</strong> Reloads analytics from the Flask API.</p>
-       <p><strong>Data:</strong> This page uses aggregated API responses. The internal DNS page is separate, but it is not protected by authentication just because it has a separate URL.</p>
-       <p><strong>Classification:</strong> Category results are estimates and may be incomplete.</p>`
-    );
-  }
 }
 
 /* Events and API loading */
@@ -832,6 +839,23 @@ function attachEvents() {
   const rangeSelect = document.getElementById("range-select");
   const refreshButton = document.getElementById("refresh-button");
   const retryButton = document.getElementById("retry-button");
+  const unknownFilter = document.getElementById("hide-unknown");
+
+  if (unknownFilter) {
+    unknownFilter.addEventListener("change", async event => {
+      state.excludeUnknown = event.target.checked;
+      try {
+        localStorage.setItem("kestrel.hideUnknown", String(state.excludeUnknown));
+      } catch { /* Filtering still works when browser storage is unavailable. */ }
+      state.summary = null;
+      state.domains = [];
+      state.traffic = [];
+      state.alerts = [];
+      state.recent = [];
+      await loadDashboard();
+      document.getElementById("hide-unknown")?.focus();
+    });
+  }
 
   if (rangeSelect) {
     rangeSelect.addEventListener("change", async event => {
@@ -857,6 +881,9 @@ async function loadDashboard() {
   const app = document.getElementById("app");
   if (!app) return;
 
+  const requestId = ++dashboardRequest;
+  const excludeUnknown = state.excludeUnknown;
+
   state.loading = true;
   state.error = "";
 
@@ -866,12 +893,14 @@ async function loadDashboard() {
   try {
     const window = getWindow();
     const [summary, domains, traffic, alerts, recent] = await Promise.all([
-      fetchJSON(API.summary, window),
-      fetchJSON(API.domains, window),
-      fetchJSON(API.traffic, window),
-      fetchJSON(API.alerts, window),
-      fetchJSON(API.recent, window)
+      fetchJSON(API.summary, window, excludeUnknown),
+      fetchJSON(API.domains, window, excludeUnknown),
+      fetchJSON(API.traffic, window, excludeUnknown),
+      fetchJSON(API.alerts, window, excludeUnknown),
+      fetchJSON(API.recent, window, excludeUnknown)
     ]);
+
+    if (requestId !== dashboardRequest) return;
 
     state.summary = summary;
     state.domains = Array.isArray(domains.domains) ? domains.domains : [];
@@ -879,20 +908,23 @@ async function loadDashboard() {
     state.alerts = Array.isArray(alerts.alerts) ? alerts.alerts : [];
     state.recent = Array.isArray(recent.events) ? recent.events : [];
   } catch (error) {
+    if (requestId !== dashboardRequest) return;
     state.error = error instanceof Error
       ? error.message
       : "An unknown error occurred.";
   } finally {
-    state.loading = false;
-    app.innerHTML = dashboardMarkup();
-    attachEvents();
+    if (requestId === dashboardRequest) {
+      state.loading = false;
+      app.innerHTML = dashboardMarkup();
+      attachEvents();
 
-    const status = document.getElementById("dashboard-status");
+      const status = document.getElementById("dashboard-status");
 
-    if (status) {
-      status.textContent = state.error
-        ? "Dashboard data could not load. See details below."
-        : `Updated ${new Date().toLocaleTimeString()}`;
+      if (status) {
+        status.textContent = state.error
+          ? "Dashboard data could not load. See details below."
+          : `Updated ${new Date().toLocaleTimeString()}`;
+      }
     }
   }
 }

@@ -40,6 +40,10 @@ def main(archive, expected):
     with tarfile.open(archive) as package:
         manifest = json.load(package.extractfile('deployment-manifest.json'))
     release = manifest['release']
+    installer = manifest.get('guest_installer', 'scripts/deploy_ml_guest.py')
+    if installer not in {'scripts/deploy_ml_guest.py', 'scripts/deploy_dashboard_guest.py'}:
+        raise ValueError('Unexpected guest installer')
+    label = 'Dashboard update' if installer.endswith('deploy_dashboard_guest.py') else 'ML and database lookup'
     if not re.fullmatch(r'[0-9A-Za-z-]+', release):
         raise ValueError('Invalid release identifier')
     work = '/opt/kestrel/.ml-deploy/' + release
@@ -67,7 +71,7 @@ def main(archive, expected):
         server.daemon_threads = True
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
-        settings = {'work': work, 'sha256': expected, 'release': release,
+        settings = {'work': work, 'sha256': expected, 'release': release, 'installer': installer,
                     'url': 'http://10.10.10.2:' + str(server.server_port) + '/' + token}
         setup = '''import hashlib,json,os,shutil,subprocess,tarfile
 from pathlib import Path
@@ -100,7 +104,7 @@ with tarfile.open(archive) as package:
 subprocess.run(['systemd-run','--collect','--unit=kestrel-ml-deploy-'+settings['release'],
  '--property=Type=exec','--property=StandardOutput=append:'+str(work/'install.log'),
  '--property=StandardError=append:'+str(work/'install.log'),
- '/usr/bin/python3','-u',str(payload/'scripts/deploy_ml_guest.py'),'--payload',str(payload)],check=True)
+ '/usr/bin/python3','-u',str(payload/settings['installer']),'--payload',str(payload)],check=True)
 print('Offline package verified in VM 201; deployment started.')
 '''.replace('SETTINGS', repr(settings))
         try:
@@ -118,7 +122,7 @@ print('Offline package verified in VM 201; deployment started.')
         status = read_status(work)
         phase = status.get('phase', 'starting')
         if phase != previous or time.monotonic() - last_message >= 45:
-            print('Kestrel ML: ' + phase, flush=True)
+            print('Kestrel ' + label + ': ' + phase, flush=True)
             previous, last_message = phase, time.monotonic()
         if phase == 'complete':
             print(json.dumps(status, indent=2), flush=True)
@@ -129,7 +133,7 @@ print('Offline package verified in VM 201; deployment started.')
             tool.write_bytes(updated_check)
             tool.chmod(0o755)
             subprocess.run(['/usr/local/sbin/kestrel-demo-check'], check=True)
-            print('ML and database lookup deployment passed.', flush=True)
+            print(label + ' deployment passed.', flush=True)
             return
         if phase == 'failed':
             print(guest('from pathlib import Path; print("".join(Path(' + repr(work + '/install.log')

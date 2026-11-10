@@ -14,7 +14,7 @@ def main():
                   'test_portable_network.py', 'test_domain_import.py', 'test_model_runtime.py',
                   'test_ml_deployment.py']),
         ('integration', ['test_live_pipeline.py', 'test_classification_pipeline.py', 'test_syslog_pipeline.py',
-                         'test_website_testing.py']),
+                         'test_website_testing.py', 'test_category_filter.py']),
     ]:
         for pattern in patterns:
             suite.addTests(unittest.TestLoader().discover(str(ROOT / 'tests' / directory), pattern=pattern))

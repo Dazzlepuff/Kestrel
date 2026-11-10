@@ -6,10 +6,21 @@ from pathlib import Path
 
 from src.kestrel.storage.database import connect
 
-def get_category_counts(start, end, database="instance/kestrel.sqlite3"):
+def category_filter(exclude_unknown):
+    """Fixed SQL predicate for completed, known categories; event alias is e."""
+    if not exclude_unknown:
+        return ''
+    return """AND EXISTS (
+        SELECT 1 FROM classification_results visible
+        WHERE visible.event_id = e.event_id AND visible.status = 'completed'
+          AND lower(visible.category_id) NOT IN ('unknown', '')
+    )"""
+
+
+def get_category_counts(start, end, database="instance/kestrel.sqlite3", exclude_unknown=False):
     with closing(connect(database)) as db:
         rows = db.execute(
-            """
+            f"""
             SELECT
                 c.category_id,
                 COUNT(*) AS dns_requests
@@ -19,6 +30,7 @@ def get_category_counts(start, end, database="instance/kestrel.sqlite3"):
             WHERE c.status = 'completed'
               AND e.timestamp >= ?
               AND e.timestamp < ?
+              {category_filter(exclude_unknown)}
             GROUP BY c.category_id
             ORDER BY dns_requests DESC
             """,
@@ -43,16 +55,17 @@ def get_category_counts(start, end, database="instance/kestrel.sqlite3"):
     ]
 
 
-def get_top_domains(start, end, limit=10, database="instance/kestrel.sqlite3"):
+def get_top_domains(start, end, limit=10, database="instance/kestrel.sqlite3", exclude_unknown=False):
     with closing(connect(database)) as db:
         rows = db.execute(
-            """
+            f"""
             SELECT
                 domain,
                 COUNT(*) AS dns_requests
-            FROM dns_events
+            FROM dns_events e
             WHERE timestamp >= ?
               AND timestamp < ?
+              {category_filter(exclude_unknown)}
             GROUP BY domain
             ORDER BY dns_requests DESC
             LIMIT ?
@@ -63,16 +76,17 @@ def get_top_domains(start, end, limit=10, database="instance/kestrel.sqlite3"):
     return [dict(row) for row in rows]
 
 
-def get_client_activity(start, end, database="instance/kestrel.sqlite3"):
+def get_client_activity(start, end, database="instance/kestrel.sqlite3", exclude_unknown=False):
     with closing(connect(database)) as db:
         rows = db.execute(
-            """
+            f"""
             SELECT
                 client_ip,
                 COUNT(*) AS dns_requests
-            FROM dns_events
+            FROM dns_events e
             WHERE timestamp >= ?
               AND timestamp < ?
+              {category_filter(exclude_unknown)}
             GROUP BY client_ip
             ORDER BY dns_requests DESC
             """,
@@ -82,16 +96,17 @@ def get_client_activity(start, end, database="instance/kestrel.sqlite3"):
     return [dict(row) for row in rows]
 
 
-def get_traffic_over_time(start, end, database="instance/kestrel.sqlite3"):
+def get_traffic_over_time(start, end, database="instance/kestrel.sqlite3", exclude_unknown=False):
     with closing(connect(database)) as db:
         rows = db.execute(
-            """
+            f"""
             SELECT
                 CAST(timestamp / 3600 AS INTEGER) * 3600 AS time_window,
                 COUNT(*) AS dns_requests
-            FROM dns_events
+            FROM dns_events e
             WHERE timestamp >= ?
               AND timestamp < ?
+              {category_filter(exclude_unknown)}
             GROUP BY time_window
             ORDER BY time_window
             """,
@@ -102,7 +117,7 @@ def get_traffic_over_time(start, end, database="instance/kestrel.sqlite3"):
 
 
 def get_unusual_activity(
-    start, end, threshold=100, database="instance/kestrel.sqlite3"
+    start, end, threshold=100, database="instance/kestrel.sqlite3", exclude_unknown=False
 ):
     """Find clients meeting the high DNS request-count threshold."""
 
@@ -115,13 +130,14 @@ def get_unusual_activity(
 
     with closing(connect(database)) as db:
         rows = db.execute(
-            """
+            f"""
             SELECT
                 client_ip,
                 COUNT(*) AS observed_requests
-            FROM dns_events
+            FROM dns_events e
             WHERE timestamp >= ?
               AND timestamp < ?
+              {category_filter(exclude_unknown)}
             GROUP BY client_ip
             HAVING COUNT(*) >= ?
             ORDER BY observed_requests DESC

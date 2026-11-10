@@ -1066,6 +1066,25 @@ the standalone dashboard adapts to the viewport. */
   flex-wrap:wrap;
   gap:8px;
 }
+[data-page="dashboard"] .category-filter {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  margin-right:12px;
+  cursor:pointer;
+  font-size:14px;
+}
+[data-page="dashboard"] .category-filter input {
+  width:18px;
+  height:18px;
+  accent-color:var(--blue);
+}
+[data-page="dashboard"] .filter-note {
+  margin:0 0 18px;
+  color:#476681;
+  font-size:13px;
+  line-height:1.5;
+}
 [data-page="dashboard"] .heading-actions select,
 [data-page="dashboard"] .refresh-button {
   font:inherit;

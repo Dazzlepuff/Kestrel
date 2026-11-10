@@ -24,6 +24,8 @@ See [deployment](../docs/deployment.md) and the [lab validation record](../docs/
 - `build_ml_package.py`: package curated source, verified classifier assets, and Linux CPU wheels for offline deployment.
 - `Deploy-KestrelML.ps1`: upload and run that package from the Windows laptop on Omada Wi-Fi.
 - `deploy_ml_host.py` / `deploy_ml_guest.py`: install through the Proxmox guest agent with backups, candidate tests, event preservation, and application rollback. See [ML deployment](../docs/ml-deployment.md).
+- `build_dashboard_package.py` / `deploy_dashboard_guest.py`: build and install a small app update using the CPU runtime and classifier assets already on the portable VM. See [dashboard update](../docs/dashboard-update.md).
+- `check_dashboard_filter.py`: verify the installed Settings removal and known-category API filter with the existing dashboard credentials.
 
 ## Domain dataset
 

@@ -5,7 +5,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $config = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'deployment.json') -Raw | ConvertFrom-Json
 foreach ($leaf in @($config.payload, $config.controller)) {
-    if ($leaf -notmatch '^kestrel-ml-[A-Za-z0-9.-]+$') { throw 'Invalid deployment filename.' }
+    if ($leaf -notmatch '^kestrel-(ml|dashboard)-[A-Za-z0-9.-]+$') { throw 'Invalid deployment filename.' }
 }
 if ($config.sha256 -notmatch '^[0-9a-f]{64}$') { throw 'Invalid package checksum.' }
 $payload = Join-Path $PSScriptRoot $config.payload

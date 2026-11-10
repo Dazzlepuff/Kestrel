@@ -1,0 +1,7 @@
+# Retain the installed CPU inference runtime; update application source offline.
+ARG KESTREL_BASE_IMAGE
+FROM ${KESTREL_BASE_IMAGE}
+COPY src /app/src
+COPY scripts /app/scripts
+COPY data/domains/taxonomy.json /app/data/domains/taxonomy.json
+COPY data/demo-websites.txt /app/data/demo-websites.txt

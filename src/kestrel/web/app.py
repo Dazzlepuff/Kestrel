@@ -25,6 +25,7 @@ from src.kestrel.analytics.queries import (
     get_client_activity,
     get_traffic_over_time,
     get_unusual_activity,
+    category_filter,
 )
 
 
@@ -101,6 +102,12 @@ def create_app(database=None):
                 yield connection
         finally:
             connection.close()
+
+    def exclude_unknown():
+        value = request.args.get('exclude_unknown', 'false').lower()
+        if value not in {'true', 'false', '1', '0'}:
+            raise ValueError('exclude_unknown must be true or false')
+        return value in {'true', '1'}
 
 
     @app.get("/")
@@ -254,12 +261,17 @@ def create_app(database=None):
 
     @app.get("/api/recent-classifications")
     def recent_classifications():
+        try:
+            hidden = exclude_unknown()
+        except ValueError as error:
+            return jsonify(error=str(error)), 400
         with connect() as db:
-            rows = db.execute("""
+            rows = db.execute(f"""
                 SELECT e.timestamp, e.domain, e.client_ip, c.category_id,
                        c.method, c.reason, c.status, c.model_version
                 FROM dns_events e LEFT JOIN classification_results c
                   ON e.event_id = c.event_id
+                WHERE 1=1 {category_filter(hidden)}
                 ORDER BY e.timestamp DESC, e.event_id DESC LIMIT 20
             """).fetchall()
         return jsonify(events=[dict(row) for row in rows])
@@ -267,6 +279,7 @@ def create_app(database=None):
     @app.get("/api/summary")
     def summary():
         try:
+            hidden = exclude_unknown()
             start = float(request.args["start"])
             end = float(request.args["end"])
 
@@ -278,53 +291,63 @@ def create_app(database=None):
 
             with connect() as db:
                 total = db.execute(
-                    """
+                    f"""
                     SELECT COUNT(*)
-                    FROM dns_events
+                    FROM dns_events e
                     WHERE timestamp >= ? AND timestamp < ?
+                      {category_filter(hidden)}
                     """,
                     (start, end),
                 ).fetchone()[0]
 
                 active_clients = db.execute(
-                    """
+                    f"""
                     SELECT COUNT(DISTINCT client_ip)
-                    FROM dns_events
+                    FROM dns_events e
                     WHERE timestamp >= ? AND timestamp < ?
+                      {category_filter(hidden)}
                     """,
                     (start, end),
                 ).fetchone()[0]
 
                 pending = db.execute(
-                    """
+                    f"""
                     SELECT COUNT(*)
                     FROM classification_results c
                     JOIN dns_events e ON e.event_id = c.event_id
                     WHERE c.status = 'pending'
                       AND e.timestamp >= ? AND e.timestamp < ?
+                      {category_filter(hidden)}
                     """,
                     (start, end),
                 ).fetchone()[0]
 
                 classification_counts = db.execute(
-                    """
+                    f"""
                     SELECT c.method, COUNT(*) AS count
                     FROM classification_results c
                     JOIN dns_events e ON e.event_id = c.event_id
                     WHERE c.status = 'completed'
                       AND e.timestamp >= ? AND e.timestamp < ?
+                      {category_filter(hidden)}
                     GROUP BY c.method
                     """,
                     (start, end),
                 ).fetchall()
+
+                all_requests = db.execute(
+                    'SELECT COUNT(*) FROM dns_events WHERE timestamp >= ? AND timestamp < ?',
+                    (start, end),
+                ).fetchone()[0] if hidden else total
 
             return jsonify(
                 window={"start": start, "end": end},
                 total_dns_requests=total,
                 active_clients=active_clients,
                 pending_classifications=pending,
+                excluded_dns_requests=all_requests - total,
                 category_counts=get_category_counts(
-                    start, end, database=str(path)
+                    start, end, database=str(path), exclude_unknown=hidden
                 ),
                 classification_counts={
                     row["method"]: row["count"]
@@ -340,6 +363,7 @@ def create_app(database=None):
     @app.get("/api/top-domains")
     def top_domains():
         try:
+            hidden = exclude_unknown()
             start = float(request.args["start"])
             end = float(request.args["end"])
 
@@ -352,7 +376,7 @@ def create_app(database=None):
             return jsonify(
                 window={"start": start, "end": end},
                 domains=get_top_domains(
-                    start, end, database=str(path)
+                    start, end, database=str(path), exclude_unknown=hidden
                 ),
             )
 
@@ -364,6 +388,7 @@ def create_app(database=None):
     @app.get("/api/client-activity")
     def client_activity():
         try:
+            hidden = exclude_unknown()
             start = float(request.args["start"])
             end = float(request.args["end"])
 
@@ -376,7 +401,7 @@ def create_app(database=None):
             return jsonify(
                 window={"start": start, "end": end},
                 clients=get_client_activity(
-                    start, end, database=str(path)
+                    start, end, database=str(path), exclude_unknown=hidden
                 ),
             )
 
@@ -388,6 +413,7 @@ def create_app(database=None):
     @app.get("/api/traffic-over-time")
     def traffic_over_time():
         try:
+            hidden = exclude_unknown()
             start = float(request.args["start"])
             end = float(request.args["end"])
 
@@ -400,7 +426,7 @@ def create_app(database=None):
             return jsonify(
                 window={"start": start, "end": end},
                 traffic=get_traffic_over_time(
-                    start, end, database=str(path)
+                    start, end, database=str(path), exclude_unknown=hidden
                 ),
             )
 
@@ -412,6 +438,7 @@ def create_app(database=None):
     @app.get("/api/alerts")
     def alerts():
         try:
+            hidden = exclude_unknown()
             start = float(request.args["start"])
             end = float(request.args["end"])
 
@@ -424,7 +451,7 @@ def create_app(database=None):
             return jsonify(
                 window={"start": start, "end": end},
                 alerts=get_unusual_activity(
-                    start, end, database=str(path)
+                    start, end, database=str(path), exclude_unknown=hidden
                 ),
             )
 

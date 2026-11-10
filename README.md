@@ -27,6 +27,8 @@ authenticated dashboard access, recovery checks, and remaining telemetry limits.
 For the self-contained ThinkPad/Omada kit, see the [portable demo guide](docs/portable-demo.md).
 For imported lookup data, CPU model inference, and the offline installer, see
 [ML deployment](docs/ml-deployment.md). Generated assets remain outside Git.
+For the Settings removal, Unknown filter, and small portable-kit updater, see
+[the dashboard update guide](docs/dashboard-update.md).
 
 ## Minimal live pipeline
 

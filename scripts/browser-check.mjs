@@ -39,11 +39,17 @@ try {
     }, expected);
   }
   await count(100);
-  const settings = page.getByRole('button', { name: 'Settings — for future use' });
-  assert.ok(await settings.isDisabled());
-  assert.equal(await settings.getAttribute('title'), 'For future use');
-  await settings.hover();
-  assert.equal(await page.locator('dialog[open]').count(), 0);
+  assert.equal(await page.getByRole('button', { name: /Settings/ }).count(), 0);
+  const now = Math.floor(Date.now() / 1000) + 1;
+  const knownSummary = await (await page.request.get(`${base}/api/summary?start=${now - 86400}&end=${now}&exclude_unknown=true`)).json();
+  const unknownFilter = page.getByRole('checkbox', { name: 'Hide Unknown' });
+  await unknownFilter.check();
+  await count(knownSummary.total_dns_requests);
+  await page.reload();
+  assert.ok(await unknownFilter.isChecked());
+  await count(knownSummary.total_dns_requests);
+  await unknownFilter.uncheck();
+  await count(100);
   async function chartCount(expected) {
     await page.waitForFunction(total => [...document.querySelectorAll('.traffic-chart circle title')]
       .reduce((sum, title) => sum + Number(title.textContent.split(' ')[0].replaceAll(',', '')), 0) === total, expected);
@@ -68,7 +74,7 @@ try {
   await page.getByRole('dialog').waitFor();
   await page.keyboard.press('Escape');
   await page.locator('.sidebar-nav [data-view="Alerts"]').click();
-  assert.match(await page.getByRole('dialog').innerText(), /No activity items/);
+  assert.match(await page.getByRole('dialog').innerText(), /No items met/);
   await page.keyboard.press('Escape');
   await page.getByRole('combobox', { name: 'Select time range' }).selectOption('7d');
   await count(103);
