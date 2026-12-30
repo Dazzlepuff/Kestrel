@@ -1,18 +1,29 @@
-# Kestrel
+# Kestrel — DNS monitoring and network isolation
 
-Intelligent Web Traffic Classification and Simple Usage Analytics.
+Kestrel shows which domains devices query on a guest network. A Python backend checks known domains first, uses a PyTorch classifier for unfamiliar domains and labels uncertain results **Unknown**. The dashboard summarizes DNS queries by device and category without capturing page contents.
 
-A CYB490 capstone project by **Good Friends**: Owen Chilson, Suzuko Theede,
-and Lacen VanDenBerg. Kestrel is planned to help small businesses understand
-network activity through DNS domain categories, usage summaries, and a simple
-web dashboard.
+![Kestrel dashboard showing query volume and category shares for eight simulated clients](https://dazzlepuff.github.io/kestrel-preview.png)
 
-## Project status
+*Dashboard by Suzuko Theede. The preview uses synthetic traffic.*
 
-Flask/SQLite ingestion, database-first classification, and live DNS analytics
-are implemented. Suzuko's dashboard at `/` and `/dashboard` displays stored
-telemetry, recent classifications, and automatically refreshed charts. The
-vision board remains an illustrative project preview.
+## How it works
+
+1. **Collect.** pfSense forwards Unbound DNS logs to a collector. Flask ingests the events and stores them in SQLite.
+2. **Classify.** The [classification pipeline](src/kestrel/classification/pipeline.py) checks [247,767 eligible domain records](docs/ml-deployment.md) in the validated deployment before invoking the optional model.
+3. **Display.** The authenticated dashboard shows recent queries and category trends. DNS activity alone cannot establish that someone visited a page.
+4. **Isolate.** pfSense firewall rules separate guests from the Proxmox management interface. Kestrel monitors DNS while pfSense enforces access policy.
+
+## Validation
+
+| Check | Result |
+| --- | --- |
+| [Lab deployment](docs/portable-demo.md) | 1,411 DNS events stored |
+| [Guest access after restart](docs/deployment-validation.md) | DNS resolution still worked and management access remained blocked |
+| [Runtime tests](docs/deployment-validation.md) | All 34 passed locally and in Docker on Ubuntu |
+
+## Team and contributions
+
+Owen N. Chilson, Suzuko Theede and Lacen VanDenBerg built Kestrel as team **Good Friends** for the St. Cloud State University [CYB490 capstone](docs/planning/README.md). Owen led the team, built the Python backend and verified network isolation in the Proxmox and pfSense lab. Suzuko built the dashboard.
 
 ## Proxmox and pfSense deployment
 
@@ -54,7 +65,7 @@ optional PyTorch classifier. pfSense supplies DNS logs without packet capture.
 A [compiled source-based domain dataset](data/domains/README.md) and repeatable
 preparation scripts are available. The [build report](docs/research/domain-dataset-v1.md)
 documents the categories, measured coverage, and limitations. Unresolved domains
-are explicitly marked for the planned ML fallback.
+can be passed to the optional PyTorch classifier.
 
 Run data regression checks with
 `python -m unittest discover -s tests/unit -p test_domain_dataset.py -v`.
